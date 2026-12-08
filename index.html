@@ -35,7 +35,7 @@ svg{display:block;flex-shrink:0}
 .ws .ud{color:var(--muted);margin-left:8px}
 
 /* ---------- card ---------- */
-.card{position:relative;background:#fff;margin:0 13px 13px;border-radius:12px;min-height:calc(100vh - 69px);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card{position:relative;container:card/inline-size;background:#fff;margin:0 13px 13px;border-radius:12px;min-height:calc(100vh - 69px);box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .screen{display:none}
 .screen.on{display:block}
 .back{position:absolute;left:30px;top:22px;display:flex;gap:6px;align-items:center;background:none;border:0;color:var(--muted);font-size:14.5px;padding:4px}
@@ -173,18 +173,52 @@ svg{display:block;flex-shrink:0}
 .s4 p{margin-top:8px;color:var(--muted)}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px);background:#111318;color:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:70}
+.toast{position:fixed;left:calc(50% + (var(--sbw) - var(--ntw))/2);bottom:24px;transform:translateX(-50%) translateY(10px);background:#111318;color:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:70}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
-/* ---------- prototype screen switcher ---------- */
-.proto{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;align-items:center;background:#111318;border-radius:12px;padding:5px;z-index:50;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
-.proto span{color:#7F8796;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:0 8px 0 6px;white-space:nowrap}
-.proto button{background:none;border:0;color:#A3A9B6;font-size:12.5px;font-weight:500;padding:7px 10px;border-radius:8px;white-space:nowrap}
-.proto button:hover{color:#fff}
-.proto button.on{background:#2A2E37;color:#fff}
-.proto button:disabled{opacity:.45;cursor:default}
-
-@media (max-width:1060px){
+/* ---------- prototype sidebar ---------- */
+:root{--sbw:232px;--ntw:0px}
+body{padding-left:var(--sbw)}
+.side{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:55;display:flex;flex-direction:column;background:#111318;color:#A3A9B6}
+.sd-hd{padding:20px 18px 16px}
+.sd-hd span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7F8796}
+.sd-hd b{display:block;margin-top:5px;color:#fff;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.sd-hd small{display:block;margin-top:2px;font-size:12.5px;color:#8B93A1}
+.sd-list{flex:1;overflow-y:auto;padding:4px 10px 16px;scrollbar-width:thin;scrollbar-color:#2A2E37 transparent}
+.sd-g{margin-top:14px}
+.sd-g:first-child{margin-top:4px}
+.sd-g>p{padding:0 8px 6px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6E7583}
+.sd-i{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:7px 8px;border:0;border-radius:8px;background:none;color:#B4BAC6;font-size:13px;line-height:1.3;text-align:left;transition:background .15s,color .15s}
+.sd-i:hover{background:#1B1E25;color:#fff}
+.sd-i[aria-current=page]{background:#2A2E37;color:#fff}
+.sd-i:focus-visible,.sd-nt:focus-visible,.sd-open:focus-visible{outline:2px solid #8DA4F5;outline-offset:2px}
+.sd-n{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#1E2128;color:#8B93A1;font-size:11px;font-weight:700}
+.sd-i[aria-current=page] .sd-n{background:#fff;color:#111318}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sd-l{flex:1;min-width:0}
+.sd-d{flex:none;width:7px;height:7px;border-radius:50%}
+.sd-d.new{background:#A78BFA}
+.sd-d.small{background:#F5B454}
+.sd-ft{padding:12px 10px 14px;border-top:1px solid #22262E}
+.sd-nt{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 8px;border:0;border-radius:8px;background:none;color:#E6E8EC;font-size:13px;font-weight:500;text-align:left}
+.sd-nt:hover{background:#1B1E25}
+.sd-nt>span:first-child{flex:1}
+.sd-sw{position:relative;flex:none;width:30px;height:18px;border-radius:9px;background:#3A3F4A;transition:background .2s}
+.sd-sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.sd-nt[aria-pressed=true] .sd-sw{background:var(--note,#6D28D9)}
+.sd-nt[aria-pressed=true] .sd-sw::after{transform:translateX(12px)}
+.sd-key{display:flex;gap:14px;padding:8px 8px 0;font-size:11.5px;color:#7F8796}
+.sd-key span{display:flex;align-items:center;gap:6px}
+.sd-open,.sd-scrim{display:none}
+@media (max-width:1023px){
+  :root{--sbw:0px}
+  .side{transform:translateX(-100%);visibility:hidden;transition:transform .25s cubic-bezier(.3,.7,.2,1),visibility 0s .25s;box-shadow:12px 0 32px -12px rgba(0,0,0,.4)}
+  body.side-on .side{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.3,.7,.2,1)}
+  .sd-open{display:flex;position:fixed;left:14px;bottom:14px;z-index:54;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;border:0;border-radius:10px;background:#111318;color:#fff;font-size:13px;font-weight:500;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
+  .sd-open small{color:#8B93A1;font-size:12px}
+  body.side-on .sd-scrim{display:block;position:fixed;inset:0;z-index:54;background:rgba(11,13,18,.35)}
+}
+@container card (max-width:1034px){
   .s1b{grid-template-columns:minmax(0,467px);}
   .chans{grid-template-columns:repeat(2,1fr)}
 }
@@ -192,6 +226,8 @@ svg{display:block;flex-shrink:0}
   .top{grid-template-columns:1fr auto;padding:0 14px}
   .prog{display:none}
   .tbtn span,.ws div,.ws .ud{display:none}
+}
+@container card (max-width:734px){
   .back{position:static;margin:14px 0 0 14px}
   .chans,.nums{grid-template-columns:1fr}
   .s1,.s2,.s3{padding-top:20px}
@@ -380,7 +416,7 @@ svg{display:block;flex-shrink:0}
 .bd .btn-sec{margin-top:20px}
 .warn4{max-width:665px;margin-top:13px;font-size:11.2px;line-height:15.7px;color:#494E57}
 .bd .btn-ok{display:block;margin:16px 0 0;height:28.2px}
-@media (max-width:860px){.split4{grid-template-columns:1fr;row-gap:20px}.lft4{padding-top:0}.vp4{width:100%;max-width:400px}}
+@container card (max-width:800px){.split4{grid-template-columns:1fr;row-gap:20px}.lft4{padding-top:0}.vp4{width:100%;max-width:400px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.tv .cam,.win .cur,.win .hl4,.tv .co{transition-duration:.01s!important}}
 
@@ -409,7 +445,7 @@ svg{display:block;flex-shrink:0}
 .form5 .cont5{grid-column:1;justify-self:start;margin-top:2.2px;height:29.5px;padding:0 10px}
 .form5 .cont5[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .form5 .cont5[aria-disabled=true]:hover{background:var(--blue)}
-@media (max-width:640px){.form5{grid-template-columns:1fr}}
+@container card (max-width:614px){.form5{grid-template-columns:1fr}}
 
 /* ---------- screen 6 · have the number ready ---------- */
 .intro6{color:#2E333E}
@@ -532,7 +568,7 @@ svg{display:block;flex-shrink:0}
 .w7 .nx6{background:#0866FF;color:#fff}
 
 /* ---------- overview (start here) ---------- */
-.ov{width:900px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 110px}
+.ov{width:900px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 72px}
 .ov-eye{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 .ov h1{margin-top:10px;max-width:640px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
 .ov-lede{margin-top:14px;max-width:680px;font-size:15px;line-height:1.6;color:var(--ink-2)}
@@ -554,17 +590,17 @@ svg{display:block;flex-shrink:0}
 .ov-quote p{margin-top:6px;max-width:720px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
 .ov-cta{margin-top:30px;display:flex;gap:10px;align-items:center}
 .ov-cta .btn-ok,.ov-cta .btn-sec{height:36px;padding:0 16px;font-size:14px}
+.ov-link{margin-left:6px;background:none;border:0;color:var(--blue);font-size:14px;font-weight:500}
+.ov-link:hover{text-decoration:underline}
 .ov-foot{margin-top:14px;font-size:12.5px;color:var(--muted)}
-@media (max-width:860px){.ov-flow{grid-template-columns:repeat(2,1fr)}.ov-why{grid-template-columns:1fr}}
+@container card (max-width:834px){.ov-flow{grid-template-columns:repeat(2,1fr)}.ov-why{grid-template-columns:1fr}}
 
 /* ---------- design notes: side panel + numbered pins ---------- */
 :root{--note:#6D28D9}
 .notes{position:fixed;top:0;right:0;bottom:0;width:360px;z-index:60;display:flex;flex-direction:column;background:#fff;border-left:1px solid #E3E5EA;box-shadow:-12px 0 32px -18px rgba(16,24,40,.25);transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.3,.7,.2,1),visibility 0s .3s}
 body.notes-on .notes{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
-body.notes-on{padding-right:360px}
-body.notes-on .proto,body.notes-on .toast{margin-left:-180px}
-body.notes-on .proto{max-width:calc(100vw - 384px)}
-@media (max-width:1100px){body.notes-on{padding-right:0}body.notes-on .proto,body.notes-on .toast{margin-left:0}.notes{width:min(360px,100vw)}}
+body.notes-on{--ntw:360px;padding-right:360px}
+@media (max-width:1279px){body.notes-on{--ntw:0px;padding-right:0}.notes{width:min(360px,100vw)}}
 .nt-hd{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 12px 0 20px;border-bottom:1px solid var(--line-2)}
 .nt-hd span{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--note)}
 .nt-hd button{width:30px;height:30px;border:0;border-radius:8px;background:none;display:grid;place-items:center;color:var(--muted)}
@@ -579,6 +615,16 @@ body.notes-on .proto{max-width:calc(100vw - 384px)}
 .nt-list .pn{position:static;flex:none}
 .nt-list b{display:block;font-size:13.5px;line-height:1.35}
 .nt-list p{margin-top:3px;font-size:13px;line-height:1.5;color:#4B5160}
+.nt-found{margin-top:16px;padding:12px 14px 13px;border-radius:10px;background:#FBF4EC}
+.nt-found.good{background:#EEF6F0}
+.nt-found b,.nt-sub{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A4A0B}
+.nt-found.good b{color:#17703A}
+.nt-found ul{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:7px}
+.nt-found li{position:relative;padding-left:14px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.nt-found li::before{content:"";position:absolute;left:1px;top:8px;width:5px;height:5px;border-radius:50%;background:#D9822B}
+.nt-found.good li::before{background:#3FA45F}
+.nt-sub{margin-top:20px;color:var(--note)}
+.nt-sub+.nt-list{margin-top:8px}
 .nt-watch{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--surface)}
 .nt-watch b{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .nt-watch p{margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-2)}
@@ -592,8 +638,23 @@ body.notes-on .proto{max-width:calc(100vw - 384px)}
 .pn:hover,.pn.on{transform:scale(1.15)}
 .pinbox{position:absolute;border:1.5px dashed var(--note);border-radius:10px;background:rgba(109,40,217,.05);opacity:0;transition:opacity .15s}
 .pinbox.on{opacity:1}
-.proto button.nt-tg{position:sticky;left:0;z-index:1;margin-right:4px;color:#C9B8FF;background:#111318}
-.proto button.nt-tg.on{background:var(--note);color:#fff}
+
+/* ---------- scope card ---------- */
+.sc-tbl{width:100%;margin-top:28px;border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;font-size:14.5px;line-height:1.55}
+.sc-tbl th,.sc-tbl td{padding:16px 20px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.sc-tbl thead th{border-top:0;background:var(--surface);font-size:13px;font-weight:700}
+.sc-tbl th[scope=row]{width:230px;font-weight:600;border-right:1px solid var(--line)}
+.sc-tbl thead th:first-child{border-right:1px solid var(--line)}
+.sc-tbl td{color:var(--ink-2)}
+.sc-flag{font-size:13px}
+.sc-fig{margin-top:20px;display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.sc-fig:hover{border-color:#BFC6D2;box-shadow:0 4px 14px -6px rgba(16,24,40,.18)}
+.sc-fig-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:#F4F4F6}
+.sc-fig-tx{flex:1;min-width:0}
+.sc-fig-tx b{display:block;font-size:14.5px}
+.sc-fig-tx span{display:block;margin-top:2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.sc-fig-go{display:flex;align-items:center;gap:5px;flex:none;height:34px;padding:0 13px;border-radius:7px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:500}
+@container card (max-width:674px){.sc-tbl th[scope=row]{width:auto}.sc-fig{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -645,8 +706,42 @@ body.notes-on .proto{max-width:calc(100vw - 384px)}
     <div class="ov-cta">
       <button class="btn-ok" data-go="agent">Walk through the full flow</button>
       <button class="btn-sec" data-go="connect">Jump to the redesign</button>
+      <button class="ov-link" data-go="scope">Read the scope card →</button>
     </div>
-    <p class="ov-foot">Numbered pins mark each change, and the Design notes panel explains it. Turn notes on or off with <b>Notes</b> in the bar at the bottom.</p>
+    <p class="ov-foot">Numbered pins mark each change, and the Design notes panel explains it. The sidebar on the left jumps to any screen, and <b>Design notes</b> at its foot turns the notes on or off.</p>
+  </div>
+</section>
+
+<!-- ======================= 0b. Scope card ======================= -->
+<section class="screen" data-screen="scope">
+  <button class="back" data-go="overview"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="ov sc">
+    <span class="ov-eye">Before the screens</span>
+    <h1>Scope card</h1>
+    <p class="ov-lede">What this redesign is for, who it’s for, and how we’d know it worked.</p>
+
+    <table class="sc-tbl">
+      <thead><tr><th scope="col">Component</th><th scope="col">What it constrains</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Industry + Product (Type A/B/C)</th><td>Conversational Commerce (MarTech SaaS) → Spur | Type A — Refine an Existing Feature</td></tr>
+        <tr><th scope="row">Target User (with context)</th><td>29-year-old D2C e-commerce store founder or growth marketer in India (running a Shopify store with a small team of 2–5 people), signing up for Spur’s 14-day free trial without a dedicated developer to connect WhatsApp/Instagram and launch their first automation.</td></tr>
+        <tr><th scope="row">AARRR Stage (one primary)</th><td>Activation — First-time user completes initial setup and reaches their first live automated message/flow</td></tr>
+        <tr><th scope="row">Feature / Flow (named)</th><td>First-Time User Onboarding Flow</td></tr>
+        <tr><th scope="row">Provisional Metric <span class="sc-flag" role="img" aria-label="provisional">🚩</span></th><td>Time to first value (TTFV) — average time taken for a first-time user to complete onboarding setup (and % of trial signups completing onboarding in their first session)</td></tr>
+        <tr><th scope="row">Provisional Hypothesis <span class="sc-flag" role="img" aria-label="provisional">🚩</span></th><td>I believe simplifying and breaking down Spur’s first-time onboarding into guided, progressive steps will reduce onboarding completion time and drop-off, because first-time users currently get lost in complex setup steps (like API/channel connections and AI training), skip dense instructions, feel overwhelmed, and abandon setup for later.</td></tr>
+      </tbody>
+    </table>
+
+    <a class="sc-fig" href="https://www.figma.com/design/KeHLlLM0maskZOlB2zXLDP/Design-Task---Spur?node-id=18-2&amp;p=f&amp;t=875aOkk5iRVG9XVf-11" target="_blank" rel="noopener">
+      <span class="sc-fig-ic"><svg viewBox="0 0 38 57" width="15" height="22"><path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg></span>
+      <span class="sc-fig-tx"><b>See the work in Figma</b><span>The design work behind this prototype is in Figma. Go through it to understand the flow from start to finish.</span></span>
+      <span class="sc-fig-go">Open Figma file<svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+    </a>
+
+    <div class="ov-cta">
+      <button class="btn-ok" data-go="agent">Walk through the full flow</button>
+      <button class="btn-sec" data-go="connect">Jump to the redesign</button>
+    </div>
   </div>
 </section>
 
@@ -1212,14 +1307,23 @@ body.notes-on .proto{max-width:calc(100vw - 384px)}
   <div class="nt-nav"><button id="ntPrev"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><button id="ntNext">Next<svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </aside>
 <div class="pins" id="pins" aria-hidden="true"></div>
-<nav class="proto" id="proto" aria-label="Prototype screens"></nav>
+<nav class="side" id="side" aria-label="Prototype pages">
+  <div class="sd-hd"><span>Prototype</span><b>Spur onboarding</b><small>Connecting WhatsApp, redesigned</small></div>
+  <div class="sd-list" id="sdList"></div>
+  <div class="sd-ft">
+    <button class="sd-nt" id="ntToggle" aria-pressed="true"><span>Design notes</span><span class="sd-sw" aria-hidden="true"></span></button>
+    <div class="sd-key"><span><i class="sd-d new"></i>Redesigned</span><span><i class="sd-d small"></i>Small change</span></div>
+  </div>
+</nav>
+<button class="sd-open" id="sdOpen" aria-controls="side" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Screens <small id="sdPos"></small></button>
+<div class="sd-scrim" id="sdScrim"></div>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 /* ---------- navigation ---------- */
-const SCREENS=[['overview','Overview'],['agent','1 · Build your AI agent'],['sources','1 · Other sources'],['channel','2 · Pick a channel'],['number','3 · Where is your number'],['connect','4 · Check Facebook access'],['details','5 · Business details'],['ready','6 · Number ready'],['create','7 · New WhatsApp account']];
-const PROGRESS={overview:1,agent:1,sources:1,channel:2,number:2,connect:2,details:2,ready:2,create:2};
+const SCREENS=[['overview','Overview'],['scope','Scope card'],['agent','1 · Build your AI agent'],['sources','1 · Other sources'],['channel','2 · Pick a channel'],['number','3 · Where is your number'],['connect','4 · Check Facebook access'],['details','5 · Business details'],['ready','6 · Number ready'],['create','7 · New WhatsApp account']];
+const PROGRESS={overview:1,scope:1,agent:1,sources:1,channel:2,number:2,connect:2,details:2,ready:2,create:2};
 let current='agent';
 function go(name){
   current=name;
@@ -1232,10 +1336,25 @@ function go(name){
   if(window.notes) notes.render();
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){e.preventDefault(); go(g.dataset.go);}});
+/* sidebar: every page, grouped the way the flow runs */
+const NAV=[
+  ['Start here',[['overview','<svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M4 5h16M4 12h16M4 19h10"/></svg>','Overview'],['scope','<svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>','Scope card']]],
+  ['Train your AI agent',[['agent','1','Build your AI agent'],['sources','1b','Other training sources']]],
+  ['Connect WhatsApp',[['channel','2','Pick a channel'],['number','3','Where is your number','small'],['connect','4','Check Facebook access','new'],['details','5','Confirm business details'],['ready','6','Have the number ready','new'],['create','7','New WhatsApp Business account','new']]]
+];
+const DOT={new:'Redesigned',small:'Small change'};
+$('#sdList').innerHTML=NAV.map(([g,list])=>`<div class="sd-g"><p>${g}</p>${list.map(([k,n,l,d])=>`<button class="sd-i" data-go="${k}"><span class="sd-n" aria-hidden="true">${n}</span><span class="sd-l">${l}${d?`<span class="vh">, ${DOT[d].toLowerCase()}</span>`:''}</span>${d?`<i class="sd-d ${d}" title="${DOT[d]}"></i>`:''}</button>`).join('')}</div>`).join('');
+function sideOpen(on){ document.body.classList.toggle('side-on',on); $('#sdOpen').setAttribute('aria-expanded',on); }
+$('#sdOpen').onclick=()=>sideOpen(true);
+$('#sdScrim').onclick=()=>sideOpen(false);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') sideOpen(false); });
 function renderProto(){
   const nOn=document.body.classList.contains('notes-on');
-  $('#proto').innerHTML=`<button class="nt-tg${nOn?' on':''}" id="ntToggle" aria-pressed="${nOn}">Notes</button><span>Prototype</span>`+SCREENS.map(([k,l])=>`<button class="${k===current?'on':''}" data-go="${k}">${l}</button>`).join('');
-  const bar=$('#proto'), on=bar.querySelector('button.on[data-go]'); if(on){ const l=on.offsetLeft, r=l+on.offsetWidth; if(l<bar.scrollLeft||r>bar.scrollLeft+bar.clientWidth) bar.scrollLeft=l-bar.clientWidth/2+on.offsetWidth/2; }
+  $('#ntToggle').setAttribute('aria-pressed',nOn);
+  const L=$('#sdList');
+  $$('#sdList .sd-i').forEach(b=>{ if(b.dataset.go===current){ b.setAttribute('aria-current','page'); if(b.offsetTop<L.scrollTop||b.offsetTop+b.offsetHeight>L.scrollTop+L.clientHeight) b.scrollIntoView({block:'nearest'}); } else b.removeAttribute('aria-current'); });
+  const k=SCREENS.findIndex(x=>x[0]===current); $('#sdPos').textContent=(k+1)+' / '+SCREENS.length;
+  sideOpen(false);
 }
 function toast(msg){const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200);}
 
@@ -1541,20 +1660,49 @@ window.notes=(function(){
     overview:{tag:['new','Start here'], title:'How to read this prototype',
       lead:'It runs the whole onboarding, from training the agent to the point where Meta’s window opens. Screens 1–3 stay as they are, apart from the phone mockup on screen 3. The redesign is in the four checks before Meta’s window (screens 4–7).',
       items:[],
+      found:['bad',[
+        'Screens 1 and 2 are quick and clear. The risk sits in the four checks before Meta’s window, where each step sends the user to do something in Meta, outside Spur.',
+        'Those steps are described only in text. Users have to read an instruction, remember it, and find the matching control on a page they’ve never seen.',
+        'The mistakes that make Meta’s signup fail (partial access, a number already on WhatsApp, picking an existing account) appear as warnings to remember, not as something the user is shown.',
+        'A phone mockup with Cart recovery, Order updates and AI replies tabs sits beside every screen from 3 to 7. It sells the product to someone who has already signed up, and takes the space that could show the task.']],
       aside:'The videos are built in HTML for this prototype. In the product they’d be real screen recordings of Meta’s pages, with the same chapters and captions. Store names, emails and phone numbers are made up.'},
+    scope:{tag:['new','Start here'], title:'Scope card',
+      lead:'The brief this redesign answers: a first-time store owner without a developer, trying to get a channel connected and a first automation live.',
+      items:[
+        {t:'.sc-tbl', h:'One stage, one metric', p:'Activation is the primary stage, measured by time to first value and the share of trial signups that finish onboarding in their first session.'},
+        {t:'.sc-fig', at:'tr', h:'The Figma file', p:'The design work behind this prototype. Go through it to understand the flow from start to finish.'}],
+      aside:'Metric and hypothesis are marked provisional: they’d be confirmed with Spur’s onboarding data before committing to targets.'},
     agent:{tag:['kept','Kept as is'], title:'1 · Build your AI agent',
-      lead:'Unchanged. It asks for one link and says any one of the three is enough, so the first step is quick. Stores without a site or profile get another way in.', items:[]},
+      lead:'Unchanged. Nothing here stops a user from moving on, so redesigning it would add risk without fixing anything.',
+      found:['good',[
+        'One field, and “Any one of these is enough” in bold, so the first step takes seconds.',
+        'Stores without a website, Instagram or Google profile get “Train it another way”, and “Skip for now” lets anyone move on.']], items:[]},
     sources:{tag:['kept','Kept as is'], title:'1 · Other training sources',
-      lead:'Unchanged. This is an alternative to the first screen, not an extra step: a store without a website or profile can train the agent from files, text or Q&A instead.', items:[]},
+      lead:'Unchanged. This is an alternative to the first screen, not an extra step.',
+      found:['good',[
+        'A store without a website or profile can train the agent from files, text or Q&A instead, so no store hits a dead end at the first step.']], items:[]},
     channel:{tag:['kept','Kept as is'], title:'2 · Pick a channel',
-      lead:'Unchanged. WhatsApp is preselected, which suits Indian D2C stores that already sell on WhatsApp.', items:[]},
+      lead:'Unchanged. The choice is clear and help is close at hand.',
+      found:['good',[
+        'WhatsApp is preselected and carries the ₹100 credit, which suits Indian D2C stores whose customers already message them there.',
+        'Each card lists what the channel does for the store (recover carts, reply to DMs) rather than technical features.',
+        '“Get help connecting” sits right under the main button, at the moment of commitment, not hidden in a menu.']], items:[]},
     number:{tag:['small','Small change'], title:'3 · Where is your number',
       lead:'One change: the phone mockup and its tabs are gone.',
+      found:['bad',[
+        'The phone mockup and its three tabs take about a quarter of the screen, next to the only real decision in the flow so far.',
+        'It sells Spur to someone who has already signed up and picked WhatsApp. At this point they need to make a setup choice, not be sold to.',
+        'The tabs invite clicking, which pulls attention from the question being asked. The three options and the “Not sure?” hints already do the work.']],
       items:[
         {t:'.s3 h1', at:'tr', h:'Phone mockup removed', p:'By now the user has chosen Spur and picked WhatsApp. A product demo beside a setup question pulls attention from the one decision on this screen: where the number lives today.'},
         {t:'#nums', h:'Options kept as they are', p:'Asking where the number lives is the right question, because a number that’s already on WhatsApp is the most common reason Meta’s signup fails. The fresh-number default and the “Not sure?” hints stay.'}]},
     connect:{tag:['new','Redesigned'], title:'4 · Check your Facebook access',
-      lead:'This check happens in Meta Business settings, outside Spur. The original explained it in text beside a phone mockup with three product tabs. The mockup is now a short video of the exact screens the user has to check.',
+      lead:'The phone mockup is replaced with a short video of the exact Meta screens the user has to check.',
+      found:['bad',[
+        '“Open Meta business settings” sends the user to another tab with three checks to remember. Nothing shows what the profile picture, portfolio name or People list look like there.',
+        'Users search an unfamiliar Meta page from a text description, then come back and press “Everything checks out” on trust.',
+        'The phone beside it shows an order-update chat, which has nothing to do with Facebook access.',
+        'The failure case, “Partial access”, is in small grey text under the button, where it’s easy to skip.']],
       items:[
         {t:'[data-screen="connect"] .vp4', h:'Show, don’t tell', p:'A 24-second walkthrough of Meta Business settings. Users see where the profile picture, the portfolio switcher and the People list are before they go looking for them in another tab.'},
         {t:'[data-screen="connect"] .bar4', at:'tr', h:'One chapter per check', p:'The three-part bar and the chapter label match the three numbered checks on the left. Clicking a part rewatches only the check you’re stuck on.'},
@@ -1564,11 +1712,19 @@ window.notes=(function(){
       watch:'Meta signup success rate, the share of failures caused by missing access, and video plays and chapter rewatches.'},
     details:{tag:['kept','Kept as is'], title:'5 · Confirm your business details',
       lead:'No video here. These fields are filled in inside Spur, not Meta, and they explain themselves. A video would add time without removing any confusion.',
+      found:['good',[
+        'Four plain fields, with the reason given up front: Meta’s popup skips its own setup screens.',
+        'Continue stays disabled until the required fields are filled, and everything stays editable in Meta’s window.',
+        'The one problem here is the phone mockup, which now shows an order-update chat beside a business form. It goes, as on every screen from 3 on.']],
       items:[
         {t:'[data-screen="details"] .done', h:'Finished steps fold away', p:'Step 1 collapses to one line with an Edit link, as in the original, so the page stays short as the user moves down.'},
         {t:'#form5', h:'Same fields, same rules', p:'Continue stays disabled until the required fields are filled, as before. Only the box width changed, to 900px, so it doesn’t shrink between steps 1 and 3.'}]},
     ready:{tag:['new','Redesigned'], title:'6 · Have the number ready',
       lead:'Meta verifies the number later, inside its own window. The video shows that step now, so the user knows to have the phone with them before they start.',
+      found:['bad',[
+        'The text says a 6-digit code will come by SMS or call, but the code arrives later, inside Meta’s window. Users read it here and have forgotten it by the time it matters.',
+        '“This number isn’t on any WhatsApp app” is a rule to remember. A number already on WhatsApp is the most common reason verification fails, and nothing shows what that failure looks like.',
+        'The phone mockup switches to AI replies, which again has nothing to do with the task.']],
       items:[
         {t:'#vp6', h:'A preview of Meta’s verification', p:'The number field, text or call, and the 6-digit code arriving on the phone. Seeing the code land on a lock screen makes “keep the phone with you” concrete.'},
         {t:'[data-screen="ready"] .chk4', h:'Same structure as step 1', p:'Three short lines match the video’s three chapters, so the text and the video tell the same story. The original intro above them is unchanged.'},
@@ -1576,7 +1732,12 @@ window.notes=(function(){
         {t:'#cont6', at:'tr', h:'Original form kept', p:'The number field and “I can receive the code” work as before. The button unlocks once the box is ticked and a 10-digit number is entered.'}],
       watch:'Verification failures in Meta’s window: number already on WhatsApp, wrong number, code not received.'},
     create:{tag:['new','Redesigned'], title:'7 · Create a new WhatsApp Business account',
-      lead:'This is where the costliest mistake happens: picking an existing WhatsApp Business account in Meta’s window. The original showed a static screenshot. This shows the moment itself.',
+      lead:'This is where the costliest mistake happens: picking an existing WhatsApp Business account in Meta’s window. The video shows that moment instead of a screenshot of it.',
+      found:['bad',[
+        'The only guide to the riskiest choice is a static screenshot. Its text is too small to read, and the cursor points at empty space.',
+        'The warning says “exactly as in the recording”, but there is no recording.',
+        'The same warning appears twice, in instruction 2 and in the amber box, so it reads as repetition rather than emphasis.',
+        'Continue with Facebook stays pale blue through all four steps, so it still looks disabled when the user is ready to go.']],
       items:[
         {t:'#vp7', h:'The risky dropdown, on video', p:'The video opens the account list, points at an existing account that already shows the number, flags it in amber, and moves past it to Create a WhatsApp Business account.'},
         {t:'.warn7', h:'“Exactly as in the recording” is now true', p:'The warning already said “exactly as in the recording”, but there was only a screenshot. Now the warning points at something the user has just watched.'},
@@ -1592,7 +1753,8 @@ window.notes=(function(){
     const n=NOTES[current]; const on=body.classList.contains('notes-on');
     if(n){
       bodyEl.innerHTML=`<em class="tg ${n.tag[0]}">${n.tag[1]}</em><h2>${n.title}</h2><p class="nt-lead">${n.lead}</p>`
-        +(n.items.length?`<ol class="nt-list">${n.items.map((it,i)=>`<li data-i="${i}"><span class="pn">${i+1}</span><div><b>${it.h}</b><p>${it.p}</p></div></li>`).join('')}</ol>`:'')
+        +(n.found?`<div class="nt-found ${n.found[0]}"><b>${n.found[0]==='bad'?'Problems in the original':'What already works'}</b><ul>${n.found[1].map(f=>`<li>${f}</li>`).join('')}</ul></div>`:'')
+        +(n.items.length?`${n.found?'<p class="nt-sub">What we changed and why</p>':''}<ol class="nt-list">${n.items.map((it,i)=>`<li data-i="${i}"><span class="pn">${i+1}</span><div><b>${it.h}</b><p>${it.p}</p></div></li>`).join('')}</ol>`:'')
         +(n.watch?`<div class="nt-watch"><b>What to measure</b><p>${n.watch}</p></div>`:'')
         +(n.aside?`<p class="nt-aside">${n.aside}</p>`:'');
       bodyEl.scrollTop=0;

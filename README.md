@@ -12,7 +12,7 @@ No build step and no dependencies. It's one HTML file.
    `git clone https://github.com/tejas28599-ship-it/spur-onboarding-prototype.git`
 2. Open `index.html` in a browser.
 
-The prototype opens on an overview page. The dark bar at the bottom jumps to any screen, and **Notes** turns the design notes on or off.
+The prototype opens on an overview page. The sidebar on the left jumps to any page, and **Design notes** at its foot turns the notes on or off. On narrow windows the sidebar folds into a **Screens** button.
 
 ## What's in it
 
@@ -26,7 +26,7 @@ The prototype opens on an overview page. The dark bar at the bottom jumps to any
 | 6 | Have the number ready | Redesigned: video walkthrough |
 | 7 | Create a new WhatsApp Business account | Redesigned: video walkthrough |
 
-Each screen has design notes: what changed, why, and what to measure. Numbered pins on the screen mark the elements each note refers to.
+Each screen has design notes: the problems found in the original screen (or what already worked), what changed and why, and what to measure. Numbered pins on the screen mark the elements each note refers to.
 
 ## How it's built
 
