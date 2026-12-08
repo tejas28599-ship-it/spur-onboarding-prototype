@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spur Onboarding Prototype</title>
+<style>
+:root{
+  --blue:#1447E6; --blue-600:#1039C4; --blue-50:#F1F4FE; --blue-100:#DCE5FD; --blue-200:#C9D6FB;
+  --ink:#0B0D12; --ink-2:#2B303B; --muted:#5B6170; --faint:#6B7180;
+  --line:#DCE0E6; --line-2:#ECEEF2; --bg:#EFF0F4; --surface:#F5F6F8;
+  --green:#1E9E50; --pink:#E1306C; --amber:#B45309;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block;flex-shrink:0}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.top{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 26px 0 25px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.prog{display:flex;gap:4px;align-items:center}
+.prog i{height:3.5px;border-radius:9px;width:27px;background:#D5D8DE}
+.prog i.on{width:39px;background:var(--blue)}
+.prog i.past{width:26px;background:#A9BBF5}
+.top-r{justify-self:end;display:flex;align-items:center}
+.tbtn{display:flex;gap:7px;align-items:center;background:none;border:0;font-size:15.5px;font-weight:500;padding:6px 4px}
+.help{margin-left:18px;background:none;border:0;padding:4px;display:grid;place-items:center}
+.ws{display:flex;align-items:center;gap:9px;margin-left:16px;padding-left:12px;border-left:1px solid #D6D9DF;height:28px;cursor:pointer}
+.ws img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.ws b{display:block;font-weight:600;font-size:14.5px;line-height:1.15}
+.ws small{display:block;color:var(--muted);font-size:13px;line-height:1.2}
+.ws .ud{color:var(--muted);margin-left:8px}
+
+/* ---------- card ---------- */
+.card{position:relative;background:#fff;margin:0 13px 13px;border-radius:12px;min-height:calc(100vh - 69px);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.screen{display:none}
+.screen.on{display:block}
+.back{position:absolute;left:30px;top:22px;display:flex;gap:6px;align-items:center;background:none;border:0;color:var(--muted);font-size:14.5px;padding:4px}
+.back:hover{color:var(--ink)}
+.btn-primary{width:100%;height:37px;border:0;border-radius:5px;background:var(--blue);color:#fff;font-size:15px;font-weight:500;transition:background .15s}
+.btn-primary:hover{background:var(--blue-600)}
+.skip{display:block;margin:17px auto 0;background:none;border:0;color:var(--muted);font-size:16px}
+.skip:hover{color:var(--ink)}
+
+/* ---------- 1. Build your AI agent ---------- */
+.s1{width:440px;max-width:calc(100% - 32px);margin:0 auto;padding:39px 0 48px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 8px 0 7px;border-radius:999px;background:#EEF2FE;border:1px solid var(--blue-200);color:var(--blue);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.s1 h1{margin-top:19px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.s1 .lede{margin-top:14px;color:var(--muted);font-size:16px;line-height:24px}
+.s1 .lede b{display:block;color:var(--ink);font-weight:600}
+.opts{margin-top:23px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;height:51px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left;font-size:16px;font-weight:500;transition:background .12s,border-color .12s}
+.opt:hover{border-color:#BFC6D2}
+.opt .rd{width:17px;height:17px;border-radius:50%;border:1.5px solid #5B6170;display:grid;place-items:center}
+.opt.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:var(--blue-50)}
+.opt.sel .rd{border-color:var(--blue)}
+.opt.sel .rd::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.fld{margin-top:21px}
+.fld .lb{display:block;font-weight:600;font-size:15px;line-height:1.1}
+.fld .sb{color:var(--muted);font-size:14px;line-height:1.15}
+.fld input{margin-top:6px;width:100%;height:42px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;font-size:16.5px;color:var(--ink)}
+.fld input::placeholder{color:#6B7180}
+.fld input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #E3EAFD}
+.alt{display:inline-block;margin-top:22px;color:var(--blue);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;background:none;border:0;padding:0}
+.s1 .btn-primary{margin-top:24px}
+
+/* ---------- 1b. Add other training sources ---------- */
+.s1b{display:grid;grid-template-columns:467px 467px;gap:32px;justify-content:center;padding:44px 16px 48px}
+.s1b h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.s1b .lede{margin-top:14px;color:var(--muted);font-size:16px;line-height:24px;max-width:420px}
+.srcs{margin-top:34px;display:flex;flex-direction:column;gap:11px}
+.src{display:flex;align-items:center;gap:13px;height:59px;padding:0 14px;border:1px solid var(--line);border-radius:10px}
+.src .ti{width:35px;height:35px;border-radius:8px;background:#EEF2FE;color:var(--blue);display:grid;place-items:center}
+.src b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.src span{display:block;color:var(--muted);font-size:13.5px;line-height:1.3}
+.src .add{margin-left:auto;width:27px;height:27px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;color:var(--ink-2)}
+.src .add:hover{background:var(--surface)}
+.s1b .btn-primary{margin-top:32px}
+.kb{background-color:#F3F4F7;background-image:radial-gradient(#D9DCE3 1px,transparent 1px);background-size:20px 20px;border-radius:14px;padding:30px 31px;min-height:436px;display:flex;flex-direction:column}
+.kb h2{font-size:15.5px;font-weight:600}
+.kb-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:30px}
+.kb-empty .et{width:62px;height:62px;border-radius:12px;background:#fff;border:1.5px dashed #CDD2DB;display:grid;place-items:center;color:var(--blue);margin-bottom:22px}
+.kb-empty b{font-size:16.5px;font-weight:600}
+.kb-empty p{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.55}
+.kb-list{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.kb-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;font-size:14px}
+.kb-item .ti{width:28px;height:28px;border-radius:7px;background:#EEF2FE;color:var(--blue);display:grid;place-items:center}
+.kb-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-item .rm{background:none;border:0;color:var(--muted);padding:4px;border-radius:6px}
+.kb-item .rm:hover{background:var(--surface);color:var(--ink)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(11,13,18,.4);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;width:480px;max-width:100%;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.mbox h2{font-size:17px;font-weight:600}
+.mbox label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.mbox input,.mbox textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;font-size:14.5px}
+.mbox textarea{min-height:110px;resize:vertical}
+.mbox input:focus,.mbox textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #E3EAFD}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.mact button{height:36px;padding:0 16px;border-radius:6px;font-size:14.5px;font-weight:500}
+.mact .cancel{background:#fff;border:1px solid var(--line)}
+.mact .save{background:var(--blue);border:0;color:#fff}
+
+/* ---------- 2. Pick a channel ---------- */
+.s2{width:1005px;max-width:calc(100% - 32px);margin:0 auto;padding:42px 0 40px}
+.s2 h1,.s3 h1{text-align:center;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
+.s2 .sub{text-align:center;color:var(--muted);font-size:15px;margin-top:10px}
+.chans{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:25px}
+.ch{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-height:410px;transition:border-color .12s}
+.ch:hover{border-color:#BFC6D2}
+.ch.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ch .art{height:126px;display:grid;place-items:center;position:relative}
+.ch .rd{position:absolute;top:13px;right:13px;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #D6DAE1;display:grid;place-items:center}
+.ch.sel .rd{border:0;background:var(--blue)}
+.ch.sel .rd::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.ch .free{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.75);border-radius:999px;padding:2px 9px;font-size:13px;font-weight:500}
+.ch .bd{padding:18px 17px 17px;display:flex;flex-direction:column;flex:1}
+.ch .nm{font-size:16px;font-weight:700}
+.ch .tag{align-self:flex-start;margin-top:6px;background:#EDEFF3;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:500}
+.ch .ds{margin-top:5px;color:var(--muted);font-size:15px;line-height:20px;min-height:40px}
+.ch hr{border:0;border-top:1px solid var(--line-2);margin:15px 0 12px}
+.ch ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.ch li{display:flex;gap:10px;font-size:15px;line-height:19px}
+.ch li svg{width:17px;height:17px;margin-top:1px}
+.trial{text-align:center;margin-top:21px;font-size:15px;font-weight:500}
+.s2 .cta{display:block;width:531px;max-width:100%;margin:31px auto 0}
+.hand{width:534px;max-width:100%;margin:27px auto 0}
+.hand .dv{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:15px}
+.hand .dv::before,.hand .dv::after{content:"";flex:1;height:1px;background:var(--line)}
+.helpc{margin-top:11px;display:flex;align-items:center;gap:14px;width:100%;height:72px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 18px 0 16px;text-align:left}
+.helpc:hover{background:#FAFBFC}
+.helpc .ti{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.helpc b{display:block;font-size:16.5px;font-weight:600;line-height:1.2}
+.helpc span{display:block;color:var(--muted);font-size:15px}
+.helpc .chev{margin-left:auto;color:var(--blue)}
+
+/* ---------- 3. Where is your WhatsApp number today? ---------- */
+.s3{width:743px;max-width:calc(100% - 32px);margin:0 auto;padding:40px 0 44px}
+.logos{display:flex;align-items:center;justify-content:center;gap:20px;color:#9AA1AE}
+.s3 h1{margin-top:28px}
+.s3 .sub{text-align:center;color:var(--muted);font-size:13.6px;line-height:19.7px;max-width:380px;margin:7px auto 0}
+.credit{width:440px;max-width:100%;margin:23px auto 0;display:flex;align-items:center;gap:12px;border:1px solid #F5C8D5;border-radius:10px;padding:10.5px 16px 10.5px 14px}
+.credit .gi{width:35px;height:35px;border-radius:8px;background:#FDE8EE;color:#E0457B;display:grid;place-items:center}
+.credit b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.credit span{display:block;color:var(--muted);font-size:11.5px;line-height:16.1px;margin-top:1px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12.5px;margin-top:32px}
+.num{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-height:311px;transition:border-color .12s}
+.num:hover{border-color:#BFC6D2}
+.num.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.num .art{height:108px;background:#F4F5F7;border-bottom:1px solid var(--line-2);display:grid;place-items:center}
+.num .ck{position:absolute;top:13px;right:13px;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #CDD2DB;display:grid;place-items:center;color:#fff}
+.num.sel .ck{background:var(--blue);border-color:var(--blue)}
+.num .bd{padding:17px 16px 14px;display:flex;flex-direction:column;flex:1}
+.num .nm{font-size:13.5px;font-weight:600;line-height:1.3}
+.num .ds{margin-top:6px;color:var(--muted);font-size:11.5px;line-height:19.1px;flex:1}
+.num .ft{margin-top:11px;line-height:20px;display:flex;gap:6px;align-items:center;font-size:11.6px;color:var(--blue)}
+.num .ft.warn{color:#B45309}
+.hints{margin-top:15px;display:flex;flex-direction:column;gap:13px}
+.hints p{display:flex;gap:10px;font-size:11.4px;color:var(--ink-2);line-height:18px}
+.hints svg{width:16px;height:16px;color:var(--muted);margin-top:1px}
+.s3 .btn-primary{margin-top:32px}
+.expert{display:flex;gap:7px;align-items:center;margin:13px auto 0;background:none;border:0;font-size:13.6px;font-weight:500;color:var(--ink-2)}
+.expert:hover{color:var(--ink)}
+
+/* ---------- 4. placeholder ---------- */
+.s4{max-width:520px;margin:0 auto;padding:120px 16px;text-align:center}
+.s4 .tag4{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);background:#EEF2FE;border-radius:999px;padding:4px 10px}
+.s4 h1{margin-top:14px;font-size:24px;font-weight:700}
+.s4 p{margin-top:8px;color:var(--muted)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px);background:#111318;color:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:70}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ---------- prototype screen switcher ---------- */
+.proto{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;align-items:center;background:#111318;border-radius:12px;padding:5px;z-index:50;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.proto span{color:#7F8796;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:0 8px 0 6px;white-space:nowrap}
+.proto button{background:none;border:0;color:#A3A9B6;font-size:12.5px;font-weight:500;padding:7px 10px;border-radius:8px;white-space:nowrap}
+.proto button:hover{color:#fff}
+.proto button.on{background:#2A2E37;color:#fff}
+.proto button:disabled{opacity:.45;cursor:default}
+
+@media (max-width:1060px){
+  .s1b{grid-template-columns:minmax(0,467px);}
+  .chans{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  .top{grid-template-columns:1fr auto;padding:0 14px}
+  .prog{display:none}
+  .tbtn span,.ws div,.ws .ud{display:none}
+  .back{position:static;margin:14px 0 0 14px}
+  .chans,.nums{grid-template-columns:1fr}
+  .s1,.s2,.s3{padding-top:20px}
+}
+/* screen 2 type, measured against 02. Pick Channel.png */
+.s2 h1{font-size:19.15px}
+.s2 .sub{font-size:13.1px}
+.ch .free{font-size:11.15px}
+.ch .nm{font-size:14.75px}
+.ch .tag{font-size:11.15px}
+.ch .ds{font-size:13px;line-height:19.7px;min-height:39.4px}
+.ch li{font-size:13.3px;line-height:19.1px}
+.trial{font-size:13px}
+.s2 .skip{font-size:13.8px}
+.hand .dv{font-size:13.15px}
+.helpc b{font-size:15.35px}
+.helpc b + span{font-size:13.45px}
+.s2{padding-top:40.5px}
+.chans{margin-top:30.6px}
+.ch .bd{padding-top:15.9px;padding-bottom:15px}
+.ch .tag{margin-top:7px;padding:2.5px 9px;line-height:13.5px}
+.ch .tag + .ds{margin-top:7px}
+.ch hr{margin-top:15.5px}
+.trial{margin-top:23.6px}
+.s2 .cta{margin-top:32.5px}
+.s2 .skip{margin-top:18.8px}
+.hand{margin-top:29.4px}
+.helpc{margin-top:12px}
+/* screen 1 type, measured against 01. Onboarding.png */
+.s1 h1{font-size:29.25px;line-height:34.5px}
+.s1 .lede{font-size:14.3px;line-height:24px}
+.s1 .lede b{font-size:14px}
+.s1 .opt{font-size:14.25px;line-height:23.2px}
+.s1 .lb{font-size:13.05px;line-height:16.5px}
+.s1 .sb{font-size:12.1px;line-height:16.1px}
+.s1 .alt{font-size:13.4px;line-height:21.75px}
+.s1 .skip{font-size:13.8px;line-height:23.2px}
+.s1 .pill{font-size:9.9px;line-height:16.675px}
+.s1 input{font-size:15.35px;line-height:23.925px}
+/* header + back type, measured against the screenshots */
+.tbtn{font-size:13.55px;line-height:18px}
+.ws b{font-size:12.55px;line-height:16.675px}
+.ws small{font-size:11.35px;line-height:15.6px}
+.back{font-size:13.6px}
+.tbtn{gap:4px;padding-right:0}
+.ws{margin-left:11.2px;gap:8.5px}
+.ws img{width:26px;height:26px}
+.ws .ud{margin-right:6.7px;margin-left:-2.5px}
+.back{top:13.3px}
+.s3 h1{margin-top:26.2px}
+.s3 .sub{margin-top:8.8px}
+.expert{margin-top:14.8px}
+
+/* ======================= 4. Get ready to connect WhatsApp ======================= */
+.s4c{width:900px;max-width:calc(100% - 32px);margin:0 auto;padding:40px 0 44px}
+.s4c h1{margin-top:27.2px;text-align:center;font-size:19.35px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
+.s4c .sub{text-align:center;color:var(--muted);font-size:13.4px;line-height:19.7px;max-width:380px;margin:8.8px auto 0}
+.acc{margin-top:32.6px;border:1px solid #D5D7DC;border-radius:10px;background:#fff}
+.acc .row{display:flex;align-items:center;gap:13px;height:56px;padding:0 16px;border-top:1px solid #E6E8EC}
+.acc .row:first-child{border-top:0}
+.acc .n{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;flex-shrink:0}
+.acc .row .n{border:1px solid #D5D7DC;color:#424650}
+.acc .row .t{font-size:13.75px;color:#87898D}
+.acc .open{padding:14.75px 24px 24px 16px}
+.acc .open .hd{display:flex;align-items:center;gap:13px}
+.acc .open .n{background:var(--blue);color:#fff}
+.acc .open .t{font-size:13.55px;font-weight:500;color:#000}
+.acc .open .bd{margin:14px 0 0 36px}
+.acts{display:flex;gap:10px;margin-top:14px;align-items:center}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid #D5D7DC;border-radius:6px;background:#fff;font-size:13.45px;font-weight:500;color:var(--ink);text-decoration:none}
+.btn-sec:hover{background:#F7F8FA}
+.btn-ok{height:30px;padding:0 13px;border:0;border-radius:5px;background:var(--blue);color:#fff;font-size:13.45px;font-weight:500}
+.btn-ok:hover{background:var(--blue-600)}
+.note4{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:11.05px;color:#3D424B}
+.note4 svg{width:15px;height:15px;color:#6B7180}
+.fbcta{display:flex;align-items:center;justify-content:center;gap:8px;width:436px;max-width:100%;height:36.5px;margin:31.8px auto 0;border:0;border-radius:5px;background:#94BBFA;color:#fff;font-size:13.7px;font-weight:500;cursor:not-allowed}
+.s4c .expert{margin-top:16px}
+
+/* ---- tutorial video (one self-contained box) ---- */
+.tv{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;background:#E8EEFD;overflow:hidden;container-type:inline-size;isolation:isolate}
+.tv .cam{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;transition:transform .95s cubic-bezier(.65,0,.3,1)}
+.tv.snap .cam,.tv.snap .cur,.tv.snap .hl4,.tv.snap .co{transition:none!important}
+.win{position:absolute;inset:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(16,24,40,.06),0 26px 60px rgba(16,24,40,.16);font-size:13px;color:#1C2B33;line-height:1.35}
+.win *{position:absolute}
+.win .chr{left:0;top:0;width:960px;height:36px;background:#F2F3F5;border-bottom:1px solid #E4E6EA}
+.win .chr i{top:13px;width:10px;height:10px;border-radius:50%;background:#D9DCE1}
+.win .chr i:nth-child(1){left:14px}.win .chr i:nth-child(2){left:30px}.win .chr i:nth-child(3){left:46px}
+.win .url{left:300px;top:7px;width:360px;height:22px;border-radius:6px;background:#fff;border:1px solid #E4E6EA;font-size:11.5px;color:#65676B;display:flex;align-items:center;justify-content:center;gap:5px}
+.win .url *,.win .pfsw *,.win .ava *,.win .nav *,.win .page *,.win .pop *,.win .dd *{position:static}
+.win .bar{left:0;top:36px;width:960px;height:56px;border-bottom:1px solid #E4E6EA;background:#fff}
+.win .pfsw{left:14px;top:45px;width:262px;height:38px;border:1px solid #DADDE1;border-radius:8px;display:flex;align-items:center;gap:9px;padding:0 10px;font-size:13.5px;font-weight:600}
+.win .pfsw .lg{width:22px;height:22px;border-radius:5px;background:#1447E6;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.win .pfsw .cv{margin-left:auto;color:#65676B}
+.win .bell{left:846px;top:53px;width:22px;height:22px;color:#65676B}
+.win .ava{left:886px;top:45px;width:38px;height:38px;border-radius:50%;overflow:hidden}
+.win .ini{display:grid;place-items:center;border-radius:50%;background:#334155;color:#fff;font-weight:600;letter-spacing:.02em;flex:none}
+.win .ava.ini{font-size:14px}
+.win .pr .pa.ini{background:#334155;color:#fff}
+.win .pop .me .ini{width:40px;height:40px;font-size:14px}
+.win .nav{left:0;top:92px;width:220px;height:508px;background:#F7F8FA;border-right:1px solid #E4E6EA;padding:18px 12px}
+.win .nav b{display:block;font-size:15px;margin:0 8px 14px}
+.win .nav small{display:block;font-size:11px;font-weight:600;color:#65686D;text-transform:uppercase;letter-spacing:.04em;margin:12px 8px 6px}
+.win .nav span{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:7px;font-size:13px;color:#1C2B33}
+.win .nav span.on{background:#E7F0FD;color:#0B5ED7;font-weight:600}
+.win .page{left:220px;top:92px;width:740px;height:508px;padding:24px 30px;opacity:0;transition:opacity .35s}
+.win .page.on{opacity:1}
+.win .page .ttl{font-size:20px;font-weight:700;display:flex;align-items:center}
+.win .page .ttl em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:600;color:#fff;background:#0866FF;border-radius:6px;padding:7px 12px}
+.win .ph{display:block;height:12px;border-radius:6px;background:#ECEEF1;margin-top:12px}
+.win .cardp{display:block;border:1px solid #E4E6EA;border-radius:10px;padding:16px;margin-top:18px}
+.win .srch{display:block;margin-top:16px;width:260px;height:34px;border:1px solid #DADDE1;border-radius:8px;padding:8px 12px;color:#8A8D91;font-size:12.5px}
+.win .th{display:flex;margin-top:16px;padding:0 14px;font-size:11.5px;font-weight:600;color:#65676B;text-transform:uppercase;letter-spacing:.03em}
+.win .th span:last-child{margin-left:auto;width:130px}
+.win .pr{display:flex;align-items:center;gap:12px;height:58px;padding:0 14px;border-top:1px solid #EEF0F2}
+.win .pr .pa{width:34px;height:34px;border-radius:50%;background:#E4E6EB;display:grid;place-items:center;font-size:12px;font-weight:600;color:#65676B;overflow:hidden}
+.win .pr .pa img{width:100%;height:100%;object-fit:cover}
+.win .pr .nm{font-weight:600;font-size:13.5px}
+.win .pr .nm i{font-style:normal;font-weight:500;font-size:11px;color:#0B5ED7;background:#E7F0FD;border-radius:4px;padding:1px 5px;margin-left:6px}
+.win .pr .em{display:block;font-size:12px;color:#65676B;font-weight:400}
+.win .pr .bdg{margin-left:auto;width:130px}
+.win .pr .bdg span{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
+.win .full{background:#E3F5E9;color:#167A3E}
+.win .part{background:#FFF1DB;color:#9A4B07}
+.win .pop{left:706px;top:90px;width:236px;border-radius:10px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.16);padding:12px;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.win .dd{left:14px;top:88px;width:290px;border-radius:10px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.16);padding:8px;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.win .pop.on,.win .dd.on{opacity:1;transform:none}
+.win .pop .me{display:flex;gap:10px;align-items:center;padding:4px 4px 12px;border-bottom:1px solid #EEF0F2}
+.win .pop .me img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.win .pop .me b{display:block;font-size:14px}
+.win .pop .me small{display:block;font-size:12px;color:#65676B}
+.win .mi{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:7px;font-size:13px}
+.win .dd small{display:block;font-size:11px;font-weight:600;color:#65686D;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px 4px}
+.win .dd .mi .lg{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.win .dd .mi.sel{background:#F2F3F5;font-weight:600}
+.win .dd .mi .ok{margin-left:auto;color:#0866FF}
+.win .hl4{border:2.5px solid #1447E6;border-radius:9px;box-shadow:0 0 0 4px rgba(20,71,230,.16);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.win .hl4.on{opacity:1}
+.win .hl4.solo{box-shadow:none}
+.win .hl4.warn{border-color:#D97706;box-shadow:0 0 0 4px rgba(217,119,6,.18)}
+.win .cur{left:0;top:0;width:22px;height:22px;transition:transform .75s cubic-bezier(.65,0,.3,1);z-index:5}
+.win .rip{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(20,71,230,.28);animation:rip .55s ease-out forwards;z-index:4}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.tv .pill4{position:absolute;left:10px;top:10px;z-index:6;background:#16181D;color:#fff;border-radius:999px;padding:4px 10px 4px 9px;font:600 11px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;display:flex;gap:8px;transition:opacity .3s}
+.tv .pill4 b{color:#8FA9FF;font-weight:600}
+.tv .co{position:absolute;z-index:6;width:196px;background:#fff;border-radius:9px;padding:8px 10px 9px;box-shadow:0 2px 6px rgba(16,24,40,.08),0 14px 34px rgba(16,24,40,.18);opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s,left .5s,top .5s;pointer-events:none}
+.tv .co.on{opacity:1;transform:none}
+.tv .co b{display:block;font-size:12.5px;line-height:1.3;color:var(--ink)}
+.tv .co span{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--muted)}
+.tv .co.warn{box-shadow:inset 3px 0 0 #D97706,0 2px 6px rgba(16,24,40,.08),0 14px 34px rgba(16,24,40,.18)}
+.tv .co.warn b{color:#9A4B07}
+
+/* player shell + controls (same design as the earlier concept) */
+.split4{display:grid;grid-template-columns:minmax(0,340px) 400px;column-gap:24px;justify-content:space-between;align-items:start}
+.lft4{padding-top:7px}
+.vp4{width:400px;height:300px;display:flex;flex-direction:column;border:1px solid #DCE0E6;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);padding:8px 8px 0}
+.vp4 .tv{flex:1;aspect-ratio:auto;border-radius:9px}
+.tv.nocc .co,.tv:has(.poster4.on) .co,.tv:has(.endov4.on) .co{display:none}
+.tv .poster4,.tv .endov4{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(244,245,247,.8);backdrop-filter:blur(2px);text-align:center;padding:4cqw}
+.tv .poster4.on,.tv .endov4.on{display:flex}
+.playbig{width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 1.5cqw 3cqw -1cqw rgba(20,71,230,.6);transition:transform .15s}
+.playbig:hover{transform:scale(1.05)}
+.poster4 .pt{font-weight:600;font-size:14px}
+.poster4 .pd{color:var(--muted);font-size:12px}
+.endov4 .et{font-weight:700;font-size:15px}
+.endov4 .ed{color:var(--muted);font-size:12.5px;max-width:85%}
+.endov4 .eb{display:flex;gap:8px;margin-top:4px}
+.endov4 .eb button{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;height:30px;padding:0 12px;border-radius:6px}
+.endov4 .rp{background:#fff;border:1px solid #D5D7DC;color:var(--ink)}
+.endov4 .ok{background:var(--blue);border:0;color:#fff}
+.ctrls4{display:flex;align-items:center;gap:6px;padding:5px 0 5px}
+.cb4{background:none;border:0;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink-2)}
+.cb4:hover{background:var(--surface)}
+.cb4.txt{width:auto;padding:0 8px;font-size:12.5px;font-weight:600}
+.cb4.txt.on{color:var(--blue);background:var(--blue-50)}
+.tm4{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:66px}
+.bar4{flex:1;display:flex;gap:3px;height:16px;align-items:center;cursor:pointer}
+.sg4{height:5px;border-radius:9px;background:#E4E7EC;position:relative;overflow:hidden;transition:height .15s}
+.bar4:hover .sg4{height:7px}
+.sg4 i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);border-radius:9px}
+
+/* the original step-1 text, kept below the video */
+.intro4{margin-top:0;font-size:13.47px;line-height:19.5px;color:#5B6170}
+.chk4{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:17.5px}
+.chk4 li{display:flex;gap:11px;font-size:13.3px;line-height:19.4px;color:#2B303B}
+.chk4 .k{width:19px;height:19px;margin-top:.5px;border-radius:50%;background:#E3E4E8;color:#2B303B;display:grid;place-items:center;font-size:10.5px;font-weight:600;flex-shrink:0}
+.bd .btn-sec{margin-top:20px}
+.warn4{max-width:665px;margin-top:13px;font-size:11.2px;line-height:15.7px;color:#494E57}
+.bd .btn-ok{display:block;margin:16px 0 0;height:28.2px}
+@media (max-width:860px){.split4{grid-template-columns:1fr;row-gap:20px}.lft4{padding-top:0}.vp4{width:100%;max-width:400px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tv .cam,.win .cur,.win .hl4,.tv .co{transition-duration:.01s!important}}
+
+/* ---------- screen 5 · business details ---------- */
+.acc .done{display:flex;align-items:center;gap:13px;height:66.5px;padding:0 17px 0 16px}
+.acc .ck{width:23.5px;height:23.5px;border-radius:50%;background:#E8F2EA;border:1px solid #9AC7A6;display:grid;place-items:center;flex-shrink:0}
+.acc .ck svg{width:13px;height:13px;fill:none;stroke:#0A7A22;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.acc .done .tt{display:flex;flex-direction:column}
+.acc .done .tt b{font-size:13.55px;line-height:18px;font-weight:500;color:#000}
+.acc .done .tt small{font-size:11.05px;line-height:15px;color:#494D56;margin-top:1px}
+.acc .edit{margin-left:auto;background:none;border:0;font-size:11.05px;color:#454A53;padding:4px 0}
+.acc .edit:hover{color:var(--ink)}
+.acc .done+.open{border-top:1px solid #E6E8EC;padding-top:15.55px;padding-bottom:17px}
+.acc .done+.done,.acc .open+.done{border-top:1px solid #E6E8EC}
+[hidden]{display:none!important}
+.intro5{margin-top:2.9px;font-size:13.47px;line-height:19.5px;color:#2C313B}
+.req{color:#E7020A}
+.form5{display:grid;grid-template-columns:1fr 1fr;column-gap:16.5px;row-gap:14.8px;margin-top:15.8px}
+.f5{display:flex;flex-direction:column;gap:5.2px}
+.lb5{font-size:13.5px;line-height:16px;font-weight:500;color:#000}
+.lb5 .req{margin-left:5px}
+.f5 input{height:34.5px;border:1px solid #DBDDE1;border-radius:5px;padding:0 10px;font:inherit;font-size:13.6px;color:#000;background:#fff}
+.f5 input::placeholder{color:#5A606B}
+.f5 input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #E3EAFD}
+.f5 input[aria-invalid=true]{border-color:#E7020A}
+.form5 .cont5{grid-column:1;justify-self:start;margin-top:2.2px;height:29.5px;padding:0 10px}
+.form5 .cont5[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.form5 .cont5[aria-disabled=true]:hover{background:var(--blue)}
+@media (max-width:640px){.form5{grid-template-columns:1fr}}
+
+/* ---------- screen 6 · have the number ready ---------- */
+.intro6{color:#2E333E}
+.form6{margin-top:20px;display:flex;flex-direction:column;align-items:flex-start}
+.cb6{position:relative;display:grid;grid-template-columns:15px auto;column-gap:10px;row-gap:4px;cursor:pointer}
+.cb6 input{position:absolute;opacity:0;width:15px;height:15px;margin:0}
+.bx6{grid-row:1;width:15px;height:15.5px;margin-top:-1px;border:1px solid #D2D5DA;border-radius:3.5px;background:#fff;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.bx6 svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cb6 input:checked+.bx6{background:var(--blue);border-color:var(--blue)}
+.cb6 input:checked+.bx6 svg{opacity:1}
+.cb6 input:focus-visible+.bx6{box-shadow:0 0 0 3px #E3EAFD;border-color:var(--blue)}
+.cbt6{grid-row:1;grid-column:2;font-size:13.45px;line-height:16px;font-weight:500;color:#000}
+.cbs6{grid-row:2;grid-column:2;font-size:11.2px;line-height:14px;color:#343943}
+.lb6{display:block;margin-top:21px;font-size:13.5px;line-height:16px;font-weight:500;color:#000}
+.lb6 .req{margin-left:5px}
+.fld6{display:flex;align-items:center;width:375.5px;max-width:100%;height:34.5px;margin-top:5.2px;border:1px solid #DBDDE1;border-radius:5px;background:#fff}
+.fld6:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #E3EAFD}
+.fld6.bad{border-color:#E7020A}
+.pre6{display:flex;align-items:center;gap:5px;padding-left:8.5px;font-size:11px;font-weight:500;color:#000}
+.fl6{display:inline-block;width:10.5px;height:7.5px;border-radius:1px;background:linear-gradient(#FF9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%);box-shadow:0 0 0 .5px rgba(0,0,0,.18)}
+.fld6 input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 10px 0 15px;font:inherit;font-size:13.4px;color:#000;outline:0}
+.fld6 input::placeholder{color:#5A606B}
+.err6{font-size:11.5px;color:#C5000A;margin-top:0;min-height:0}
+.err6:not(:empty){margin-top:6px}
+.form6 .cont6{margin-top:15px;height:29px;padding:0 10.9px}
+.form6 .cont6[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.form6 .cont6[aria-disabled=true]:hover{background:var(--blue)}
+
+/* screen 6 video scene: Meta's verify-number window + the phone */
+.w6{background:#F0F2F5}
+.w6 .dlg6{left:64px;top:64px;width:510px;height:500px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08)}
+.w6 .dlg6 *,.w6 .ph6 *{position:static}
+.w6 .dlg6 .mh6{position:absolute;left:28px;top:22px;display:flex;align-items:center;gap:6px;font-size:14px}
+.w6 .dlg6 .pg6{position:absolute;left:28px;right:28px;top:64px;opacity:0;transition:opacity .35s}
+.w6 .dlg6 .pg6.on{opacity:1}
+.w6 .h6{font-size:20px;font-weight:700;color:#1C2B33}
+.w6 .d6{margin-top:6px;font-size:13.5px;color:#65676B}
+.w6 .l6{display:block;margin-top:22px;font-size:13px;font-weight:600}
+.w6 .row6{display:flex;gap:8px;margin-top:8px}
+.w6 .cc6{display:flex;align-items:center;gap:7px;height:44px;padding:0 10px;border:1px solid #CED0D4;border-radius:8px;font-size:14px;font-weight:500}
+.w6 .cc6 .fl6{width:18px;height:12px}
+.w6 .cc6 svg{width:14px;height:14px;fill:none;stroke:#65676B;stroke-width:2}
+.w6 .in6{flex:1;display:flex;align-items:center;height:44px;padding:0 12px;border:1px solid #CED0D4;border-radius:8px;font-size:15px;letter-spacing:.02em}
+.w6 .caret6{display:inline-block;width:1.5px;height:18px;margin-left:1px;background:#1C2B33;animation:blink6 1s steps(1) infinite}
+@keyframes blink6{50%{opacity:0}}
+.w6 .rads6{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.w6 .rad6{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:1px solid #CED0D4;border-radius:8px;font-size:14px;transition:background .2s,border-color .2s}
+.w6 .rad6 i{width:18px;height:18px;border-radius:50%;border:2px solid #8A8D91;transition:border .2s}
+.w6 .rad6.on{border-color:#0866FF;background:#F2F7FF}
+.w6 .rad6.on i{border:5.5px solid #0866FF}
+.w6 .codes6{display:flex;gap:10px;margin-top:26px}
+.w6 .codes6 span{width:52px;height:58px;border:1px solid #CED0D4;border-radius:8px;display:grid;place-items:center;font-size:24px;font-weight:600}
+.w6 .rs6{margin-top:18px;font-size:13px;color:#65676B}
+.w6 .rs6 b{color:#0866FF}
+.w6 .dlg6 .ok6{top:120px;text-align:center}
+.w6 .okc6{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:#E3F5E9}
+.w6 .okc6 svg{width:30px;height:30px;fill:none;stroke:#167A3E;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.w6 .dlg6 .ft6{position:absolute;left:28px;right:28px;bottom:24px;display:flex;justify-content:flex-end;gap:8px}
+.w6 .bk6,.w6 .nx6{display:grid;place-items:center;height:38px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
+.w6 .bk6{background:#E4E6EB}
+.w6 .nx6{background:#0866FF;color:#fff}
+.w6 .ph6{left:640px;top:64px;width:250px;height:500px;padding:9px;border-radius:40px;background:#16181D;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.w6 .scr6{position:relative;display:block;height:100%;border-radius:32px;overflow:hidden;background:linear-gradient(165deg,#5C7BC0,#24335E 70%);color:#fff;text-align:center}
+.w6 .tm6{display:block;margin-top:58px;font-size:54px;font-weight:300;line-height:1;letter-spacing:-.02em}
+.w6 .lk6{display:block;margin-top:10px;font-size:12px;opacity:.85}
+.w6 .ph6 .nt6{position:absolute;left:12px;right:12px;top:170px;padding:10px 12px 11px;border-radius:16px;background:rgba(255,255,255,.94);color:#111;text-align:left;opacity:0;transform:translateY(-10px) scale(.96);transition:opacity .35s,transform .35s}
+.w6 .ph6 .nt6.on{opacity:1;transform:none}
+.w6 .nh6{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.03em;color:#6B6B70}
+.w6 .nh6 i{font-style:normal}
+.w6 .nh6 em{margin-left:auto;font-style:normal;font-weight:400;letter-spacing:0}
+.w6 .nb6{display:block;margin-top:4px;font-size:13px;line-height:1.35}
+
+/* ---------- screen 7 · create a new WhatsApp Business account ---------- */
+.intro7{color:#383E47}
+.intro7 b{color:#000;font-weight:600}
+.chk7{margin-top:20px;gap:15.5px}
+.chk7 li{font-size:13.45px;color:#0B0D12}
+.warn7{display:flex;gap:11px;width:330.5px;max-width:100%;margin-top:20px;padding:13px 14px 13px 13px;border:1px solid #EACFB1;border-radius:6px;background:#FBF5EE}
+.warn7 svg{width:13px;height:13px;flex:none;margin-top:1.5px;fill:none;stroke:#BB6500;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.warn7 p{font-size:11.55px;line-height:15.6px;color:#2A2E36}
+.warn7 b{font-weight:600;color:#000}
+.bd .got7{margin-top:14.5px;height:29.5px;padding:0 10.7px}
+.fbcta.ready{background:var(--blue);cursor:pointer}
+.fbcta.ready:hover{background:var(--blue-600)}
+
+/* screen 7 video scene: Meta's "select the business assets" step */
+.w7{background:#F0F2F5}
+.w7 .dlg7{left:40px;top:56px;width:880px;height:520px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08)}
+.w7 .dlg7 *{position:static}
+.w7 .dlg7 .rail7{position:absolute;left:0;top:0;bottom:0;width:72px;display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:34px;background:#F7F8FA;border-right:1px solid #E4E6EA;border-radius:12px 0 0 12px}
+.w7 .rail7 i{width:16px;height:16px;border-radius:50%;border:2px solid #BCC0C4;transition:border-color .3s,box-shadow .3s}
+.w7 .rail7 i.on{border-color:#0866FF;box-shadow:0 0 0 3px #E7F0FD}
+.w7 .dlg7 .pg7{position:absolute;left:108px;top:30px;width:560px;opacity:0;transition:opacity .35s}
+.w7 .dlg7 .pg7.on{opacity:1}
+.w7 .h7{font-size:19px;line-height:25px;font-weight:700}
+.w7 .d7{margin-top:4px;font-size:13px;line-height:18px;color:#65676B}
+.w7 .l7{display:flex;align-items:center;gap:5px;margin-top:22px;font-size:13px;line-height:17px;font-weight:600}
+.w7 .if7{width:14px;height:14px;fill:none;stroke:#65676B;stroke-width:2;stroke-linecap:round}
+.w7 .sel7{display:flex;align-items:center;gap:10px;height:44px;margin-top:8px;padding:0 12px;border:1px solid #CED0D4;border-radius:8px;font-size:14px}
+.w7 .v7:empty::before{content:'Select';color:#8A8D91}
+.w7 .cv7{margin-left:auto;width:16px;height:16px;fill:none;stroke:#65676B;stroke-width:2}
+.w7 .lg7{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:5px;background:#1447E6;color:#fff;font-size:12px;font-weight:700}
+.w7 .lg7.g{background:#8A8D91}
+.w7 .dlg7 .dd7{position:absolute;left:0;width:340px;padding:6px;border-radius:10px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.16);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;z-index:2}
+.w7 .dlg7 .dd7.on{opacity:1;transform:none}
+.w7 .dlg7 .ddpf{top:142px}
+.w7 .dlg7 .ddwa{top:233px}
+.w7 .dd7 small{display:block;padding:8px 10px 4px;font-size:11px;font-weight:600;color:#65686D;text-transform:uppercase;letter-spacing:.04em}
+.w7 .mi7{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:7px;font-size:13.5px}
+.w7 .mi7.on{background:#F2F3F5;font-weight:600}
+.w7 .mi7.add{color:#0866FF;font-weight:600}
+.w7 .mi7.two{height:52px}
+.w7 .mi7 em{display:block;font-style:normal;font-size:12px;color:#65676B}
+.w7 .fl7{width:300px}
+.w7 .fl7 .l7:first-child{margin-top:20px}
+.w7 .dlg7 .ft7{position:absolute;left:108px;right:28px;bottom:22px;display:flex;align-items:center;gap:8px}
+.w7 .tos7{margin-right:auto;max-width:420px;font-size:11px;line-height:1.4;color:#65676B}
+.w7 .bk6,.w7 .nx6{display:grid;place-items:center;height:38px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
+.w7 .bk6{background:#E4E6EB}
+.w7 .nx6{background:#0866FF;color:#fff}
+
+/* ---------- overview (start here) ---------- */
+.ov{width:900px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 110px}
+.ov-eye{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.ov h1{margin-top:10px;max-width:640px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.ov-lede{margin-top:14px;max-width:680px;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.ov-flow{list-style:none;margin-top:32px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.ov-flow button{width:100%;height:100%;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;transition:border-color .15s,box-shadow .15s}
+.ov-flow button:hover{border-color:#BFC6D2;box-shadow:0 4px 14px -6px rgba(16,24,40,.18)}
+.ov-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#EEF0F3;font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.ov-flow b{font-size:13px;line-height:1.3;font-weight:600}
+.tg{margin-top:auto;font-style:normal;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tg.kept{background:#F0F1F4;color:#555B67}
+.tg.small{background:#FFF4E0;color:#8A4B06}
+.tg.new{background:#F1EBFE;color:#5B21B6}
+.ov-flow li:nth-child(n+4) button{border-color:#D9CCFB}
+.ov-why{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:24px;border-top:1px solid var(--line-2)}
+.ov-why b{font-size:14px}
+.ov-why p{margin-top:5px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.ov-cta{margin-top:30px;display:flex;gap:10px;align-items:center}
+.ov-cta .btn-ok,.ov-cta .btn-sec{height:36px;padding:0 16px;font-size:14px}
+.ov-foot{margin-top:14px;font-size:12.5px;color:var(--muted)}
+@media (max-width:860px){.ov-flow{grid-template-columns:repeat(2,1fr)}.ov-why{grid-template-columns:1fr}}
+
+/* ---------- design notes: side panel + numbered pins ---------- */
+:root{--note:#6D28D9}
+.notes{position:fixed;top:0;right:0;bottom:0;width:360px;z-index:60;display:flex;flex-direction:column;background:#fff;border-left:1px solid #E3E5EA;box-shadow:-12px 0 32px -18px rgba(16,24,40,.25);transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.3,.7,.2,1),visibility 0s .3s}
+body.notes-on .notes{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+body.notes-on{padding-right:360px}
+body.notes-on .proto,body.notes-on .toast{margin-left:-180px}
+body.notes-on .proto{max-width:calc(100vw - 384px)}
+@media (max-width:1100px){body.notes-on{padding-right:0}body.notes-on .proto,body.notes-on .toast{margin-left:0}.notes{width:min(360px,100vw)}}
+.nt-hd{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 12px 0 20px;border-bottom:1px solid var(--line-2)}
+.nt-hd span{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--note)}
+.nt-hd button{width:30px;height:30px;border:0;border-radius:8px;background:none;display:grid;place-items:center;color:var(--muted)}
+.nt-hd button:hover{background:var(--surface);color:var(--ink)}
+.nt-body{flex:1;overflow-y:auto;padding:20px 20px 24px}
+.nt-body .tg{display:inline-block}
+.nt-body h2{margin-top:10px;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.nt-lead{margin-top:8px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.nt-list{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.nt-list li{display:flex;gap:11px;padding:10px;margin:0 -10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.nt-list li:hover,.nt-list li.on{background:#F6F2FF}
+.nt-list .pn{position:static;flex:none}
+.nt-list b{display:block;font-size:13.5px;line-height:1.35}
+.nt-list p{margin-top:3px;font-size:13px;line-height:1.5;color:#4B5160}
+.nt-watch{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--surface)}
+.nt-watch b{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nt-watch p{margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.nt-aside{margin-top:16px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.nt-nav{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-top:1px solid var(--line-2)}
+.nt-nav button{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;font-weight:500}
+.nt-nav button:hover{background:var(--surface)}
+.nt-nav button:disabled{opacity:.4;cursor:default}
+.pins{position:absolute;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none}
+.pn{position:absolute;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--note);color:#fff;font-size:11.5px;font-weight:700;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(76,29,149,.35);pointer-events:auto;cursor:pointer;transition:transform .15s}
+.pn:hover,.pn.on{transform:scale(1.15)}
+.pinbox{position:absolute;border:1.5px dashed var(--note);border-radius:10px;background:rgba(109,40,217,.05);opacity:0;transition:opacity .15s}
+.pinbox.on{opacity:1}
+.proto button.nt-tg{position:sticky;left:0;z-index:1;margin-right:4px;color:#C9B8FF;background:#111318}
+.proto button.nt-tg.on{background:var(--note);color:#fff}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg width="22" height="25" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+    Spur
+  </div>
+  <div class="prog" id="prog" aria-label="Onboarding progress"><i class="on"></i><i></i></div>
+  <div class="top-r">
+    <button class="tbtn"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg><span>Book a call</span></button>
+    <button class="help" aria-label="Help"><svg class="ico" viewBox="0 0 24 24" style="width:17.7px;height:17.7px"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2.9-1.2 1.7v.3M12 16.8v.01"/></svg></button>
+    <div class="ws"><img src="assets/avatar.png" alt=""><div><b>Tejas Rathod</b><small>Workspace 13742 · Free</small></div><svg class="ico ud" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></div>
+  </div>
+</header>
+
+<main class="card">
+
+<!-- ======================= 1. BUILD YOUR AI AGENT ======================= -->
+<!-- ======================= 0. Overview (start here) ======================= -->
+<section class="screen" data-screen="overview">
+  <div class="ov">
+    <span class="ov-eye">Spur onboarding · design assignment</span>
+    <h1>Helping store owners connect WhatsApp on the first try</h1>
+    <p class="ov-lede">Spur’s onboarding is quick until it reaches WhatsApp. Connecting a number happens in Meta’s window, outside Spur, and it fails if the user has the wrong access, uses a number that’s already on WhatsApp, or picks an existing account. Today those checks are explained in text, next to a phone mockup that sells the product again. This redesign keeps what works and replaces the mockup with short videos that show exactly what to do.</p>
+
+    <ol class="ov-flow">
+      <li><button data-go="agent"><span class="ov-n">1</span><b>Build your AI agent</b><em class="tg kept">Kept as is</em></button></li>
+      <li><button data-go="channel"><span class="ov-n">2</span><b>Pick a channel</b><em class="tg kept">Kept as is</em></button></li>
+      <li><button data-go="number"><span class="ov-n">3</span><b>Where is your number</b><em class="tg small">Small change</em></button></li>
+      <li><button data-go="connect"><span class="ov-n">4</span><b>Check Facebook access</b><em class="tg new">Redesigned</em></button></li>
+      <li><button data-go="details"><span class="ov-n">5</span><b>Confirm business details</b><em class="tg kept">Kept as is</em></button></li>
+      <li><button data-go="ready"><span class="ov-n">6</span><b>Have the number ready</b><em class="tg new">Redesigned</em></button></li>
+      <li><button data-go="create"><span class="ov-n">7</span><b>Create a new WhatsApp account</b><em class="tg new">Redesigned</em></button></li>
+    </ol>
+
+    <div class="ov-why">
+      <div><b>Keep what works</b><p>Screens 1, 2 and 5 are unchanged. Screen 3 only loses its phone mockup. They already ask for little and lead the user to the right path.</p></div>
+      <div><b>Show, don’t tell</b><p>Steps 1, 3 and 4 happen in Meta’s interface. Each gets a 24-second video of the exact screens, with the steps written into it as captions.</p></div>
+      <div><b>Point at the failures</b><p>Each video stops on the mistake that breaks signup, in amber: partial access, a number already on WhatsApp, an existing account.</p></div>
+    </div>
+
+    <div class="ov-cta">
+      <button class="btn-ok" data-go="agent">Walk through the full flow</button>
+      <button class="btn-sec" data-go="connect">Jump to the redesign</button>
+    </div>
+    <p class="ov-foot">Numbered pins mark each change, and the Design notes panel explains it. Turn notes on or off with <b>Notes</b> in the bar at the bottom.</p>
+  </div>
+</section>
+
+<section class="screen" data-screen="agent">
+  <div class="s1">
+    <span class="pill"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 4.5a3 3 0 0 0-5.6-1.3A3 3 0 0 0 4 7.5a3.3 3.3 0 0 0-1 5.6A3.2 3.2 0 0 0 6.5 18a3 3 0 0 0 5.5 1.5M12 4.5a3 3 0 0 1 5.6-1.3A3 3 0 0 1 20 7.5a3.3 3.3 0 0 1 1 5.6 3.2 3.2 0 0 1-3.5 4.9A3 3 0 0 1 12 19.5M12 4.5v15"/></svg>AI AGENT</span>
+    <h1>Build your AI agent</h1>
+    <p class="lede">We train it on what customers already see.<b>Any one of these is enough.</b></p>
+
+    <div class="opts" id="srcOpts" role="radiogroup">
+      <button class="opt sel" data-src="website" role="radio" aria-checked="true"><span class="rd"></span>Website</button>
+      <button class="opt" data-src="instagram" role="radio" aria-checked="false"><span class="rd"></span>Instagram</button>
+      <button class="opt" data-src="google" role="radio" aria-checked="false"><span class="rd"></span>Google profile</button>
+    </div>
+
+    <div class="fld">
+      <label class="lb" for="srcInput" id="srcLabel">Website *</label>
+      <div class="sb" id="srcSub">Your store or company site</div>
+      <input id="srcInput" placeholder="yourbrand.com" autocomplete="off">
+    </div>
+
+    <button class="alt" data-go="sources">Don’t have any of these? Train it another way</button>
+    <button class="btn-primary" data-go="channel">Continue</button>
+    <button class="skip" data-go="channel">Skip for now</button>
+  </div>
+</section>
+
+<!-- ======================= 1b. ADD OTHER TRAINING SOURCES ======================= -->
+<section class="screen" data-screen="sources">
+  <button class="back" data-go="agent"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s1b">
+    <div>
+      <h1>Add other training sources</h1>
+      <p class="lede">Upload a file, paste some text or add common questions with their answers.<br>Your agent learns from these.</p>
+      <div class="srcs">
+        <div class="src"><span class="ti"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v10a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V6A2.5 2.5 0 0 1 8 3.5z"/><path d="M9 11h6M9 14.5h4"/></svg></span><div><b>File</b><span>PDF guides, FAQs, or product docs</span></div><button class="add" data-add="file" aria-label="Add file"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="src"><span class="ti"><svg class="ico" viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg></span><div><b>Text</b><span>Paste policies or knowledge articles</span></div><button class="add" data-add="text" aria-label="Add text"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="src"><span class="ti"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.8l2.3 1.6 2.8-.1.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.1L12 21.2l-2.3-1.6-2.8.1-.9-2.7-2.3-1.6.9-2.7-.9-2.7L6 7l.9-2.7 2.8.1z"/><path d="M10 10a2 2 0 1 1 2.8 1.8c-.5.2-.8.6-.8 1.1v.4M12 15.5v.01"/></svg></span><div><b>Q&amp;A</b><span>Add question &amp; answer pairs</span></div><button class="add" data-add="qa" aria-label="Add Q&A"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      </div>
+      <button class="btn-primary" data-go="channel">Continue</button>
+      <button class="skip" data-go="channel">Skip for now</button>
+      <input type="file" id="filePick" accept=".pdf,.doc,.docx,.txt,.csv" multiple hidden>
+    </div>
+    <aside class="kb">
+      <h2>Added sources</h2>
+      <div class="kb-list" id="kbList"></div>
+      <div class="kb-empty" id="kbEmpty">
+        <div class="et"><svg class="ico" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M7 3.5h7l4.5 4.5v10a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V6A2.5 2.5 0 0 1 8 3.5z"/><path d="M9 11h6M9 14.5h4"/></svg></div>
+        <b>Your knowledge base is empty</b>
+        <p>Add a file, text or Q&amp;A on the left.<br>Everything you add here trains this agent.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= 2. PICK A CHANNEL ======================= -->
+<section class="screen" data-screen="channel">
+  <button class="back" data-go="agent"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s2">
+    <h1>Where do customers message you?</h1>
+    <p class="sub">Pick one to start. Add the others any time.</p>
+
+    <div class="chans" id="chans" role="radiogroup">
+      <button class="ch sel" data-ch="WhatsApp" role="radio" aria-checked="true">
+        <div class="art" style="background:#C9F1D6"><span class="free">₹100 free credits</span><span class="rd"></span>
+          <svg width="58" height="58" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.7" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+        </div>
+        <div class="bd"><div class="nm">WhatsApp</div><div class="ds">Where most customers already are</div><hr>
+          <ul style="color:#1E9E50">
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4.5v-13L7 10z"/><path d="M7 14l1.5 5h2.5l-1-4.2"/></svg><span style="color:var(--ink)">Broadcast offers and launches</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.5h10.8L20.5 7H7"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><span style="color:var(--ink)">Recover abandoned carts</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M3 6.5h11v9.5H3zM14 10h3.8l3.2 3.3V16h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/></svg><span style="color:var(--ink)">Send order and shipping updates</span></li>
+          </ul></div>
+      </button>
+      <button class="ch" data-ch="Instagram" role="radio" aria-checked="false">
+        <div class="art" style="background:#FCE4EC"><span class="rd"></span>
+          <svg width="56" height="56" viewBox="0 0 24 24"><defs><linearGradient id="igS" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEC053"/><stop offset=".45" stop-color="#F2203E"/><stop offset="1" stop-color="#7B3FE4"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#igS)" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igS)" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#E1306C"/></svg>
+        </div>
+        <div class="bd"><div class="nm">Instagram</div><span class="tag">Unlimited comment to DM</span><div class="ds">Turn followers into buyers</div><hr>
+          <ul style="color:#E1306C">
+            <li><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M7.5 21l3-3.5M8 9h8M8 12.5h5"/></svg><span style="color:var(--ink)">Auto-DM everyone who comments</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 13.5h4.5l1.5 2h5l1.5-2h4.5"/></svg><span style="color:var(--ink)">Reply to every DM from one inbox</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span style="color:var(--ink)">Share products right in the chat</span></li>
+          </ul></div>
+      </button>
+      <button class="ch" data-ch="Live chat" role="radio" aria-checked="false">
+        <div class="art" style="background:#E3E8FB"><span class="rd"></span>
+          <svg width="56" height="56" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1447E6"/><path d="M12 6.3a5.7 5.7 0 0 0-4.9 8.6l-.7 2.6 2.7-.7A5.7 5.7 0 1 0 12 6.3z" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="9.6" cy="12" r=".9" fill="#fff"/><circle cx="12" cy="12" r=".9" fill="#fff"/><circle cx="14.4" cy="12" r=".9" fill="#fff"/></svg>
+        </div>
+        <div class="bd"><div class="nm">Live chat</div><div class="ds">A chat widget for your website</div><hr>
+          <ul style="color:#1447E6">
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M9 9l11 4.5-4.6 1.5-1.6 4.5z"/><path d="M5 5l2 2M9 3v2.5M3 9h2.5"/></svg><span style="color:var(--ink)">Answer shoppers while they browse</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.2-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M8.5 14.5l1.8-5h.6l1.8 5M9.1 13h2.8M15 9.5v5"/></svg><span style="color:var(--ink)">Let AI handle common questions</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 13.5h4.5l1.5 2h5l1.5-2h4.5"/></svg><span style="color:var(--ink)">Every chat lands in one inbox</span></li>
+          </ul></div>
+      </button>
+      <button class="ch" data-ch="Messenger" role="radio" aria-checked="false">
+        <div class="art" style="background:#E3E8FB"><span class="rd"></span>
+          <svg width="56" height="56" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0866FF"/><path fill="#fff" d="M13.4 23v-8.2h2.7l.4-3.2h-3.1V9.6c0-.9.3-1.6 1.6-1.6h1.7V5.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6v3.2h2.7V23z"/></svg>
+        </div>
+        <div class="bd"><div class="nm">Messenger</div><div class="ds">Chats from your Facebook Page</div><hr>
+          <ul style="color:#1447E6">
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M14.5 4.5h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H17v3l-3-3"/><path d="M3.5 8.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5l-3 3v-3a2 2 0 0 1-2-2z"/></svg><span style="color:var(--ink)">Reply to every Page message</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M7.5 21l3-3.5M8 9h8M8 12.5h5"/></svg><span style="color:var(--ink)">Auto-reply to post comments</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg><span style="color:var(--ink)">Hand off to your team anytime</span></li>
+          </ul></div>
+      </button>
+    </div>
+
+    <p class="trial">Your 14-day trial starts when you connect.</p>
+    <button class="btn-primary cta" id="chCta">Connect WhatsApp</button>
+    <button class="skip" id="chSkip">Skip for now</button>
+
+    <div class="hand">
+      <div class="dv">Need a hand?</div>
+      <button class="helpc">
+        <span class="ti"><svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></span>
+        <span><b>Get help connecting</b><span>Try the demo, book a call, or ask a teammate</span></span>
+        <svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. WHERE IS YOUR WHATSAPP NUMBER TODAY? ======================= -->
+<section class="screen" data-screen="number">
+  <button class="back" data-go="channel"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s3">
+    <div class="logos">
+      <svg width="42" height="48" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+      <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.6"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.9" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+    </div>
+    <h1>Where is your WhatsApp number today?</h1>
+    <p class="sub">This decides how we connect it. Everything else is handled for you.</p>
+
+    <div class="credit">
+      <span class="gi"><svg class="ico" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zM12 8s1.5-4.5 4-3.8C18 4.8 17 8 12 8z"/></svg></span>
+      <div><b>Get ₹100 in free credits</b><span>Connect your number and your first messages to customers are on us.</span></div>
+    </div>
+
+    <div class="nums" id="nums" role="radiogroup">
+      <button class="num sel" data-num="fresh" role="radio" aria-checked="true">
+        <span class="ck"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px;stroke-width:3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="art"><svg width="110" height="78" viewBox="0 0 110 78" fill="none"><path d="M36 10a4 4 0 0 1 4-4h22l12 12v50a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z" fill="#fff" stroke="#9AA1AE" stroke-width="1.6"/><path d="M62 6v8a4 4 0 0 0 4 4h8" stroke="#9AA1AE" stroke-width="1.6"/><rect x="44" y="36" width="22" height="18" rx="3" fill="#FCE7B2" stroke="#D99A2B" stroke-width="1.6"/><path d="M44 45h22M51 36v18M59 36v18" stroke="#D99A2B" stroke-width="1.4"/><path d="M22 26l1.6 4.2 4.2 1.6-4.2 1.6L22 37.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#3B5BDB"/><path d="M86 46l1.2 3.1 3.1 1.2-3.1 1.2L86 54.6l-1.2-3.1-3.1-1.2 3.1-1.2z" fill="#3B5BDB"/><circle cx="82" cy="20" r="2" fill="#B8C4F2"/><circle cx="28" cy="56" r="2.6" fill="#B8C4F2"/></svg></div>
+        <div class="bd"><div class="nm">A fresh number</div><div class="ds">A new SIM or virtual number that has never been used on WhatsApp. The cleanest start: verify it once with an SMS or call and you're live.</div>
+          <div class="ft"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 6l6 6-6 6"/></svg>Direct Meta signup</div></div>
+      </button>
+      <button class="num" data-num="api" role="radio" aria-checked="false">
+        <span class="ck"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px;stroke-width:3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="art"><svg width="190" height="60" viewBox="0 0 190 60" fill="none"><rect x="10" y="12" width="62" height="40" rx="5" fill="#fff" stroke="#C9CED8" stroke-width="1.6"/><circle cx="22" cy="24" r="3.5" fill="#C9CED8"/><path d="M31 24h28M18 34h44M18 42h30" stroke="#C9CED8" stroke-width="2.4" stroke-linecap="round"/><path d="M84 32h34" stroke="#7A808D" stroke-width="2" stroke-dasharray="4 4"/><path d="M114 26l6 6-6 6" stroke="#7A808D" stroke-width="2" fill="none"/><rect x="134" y="8" width="44" height="44" rx="9" fill="#1447E6"/><g transform="translate(145 17) scale(1.05)" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z" transform="scale(.9)"/><path d="M7 12.2a3.6 3.6 0 0 0 7 0"/></g></svg></div>
+        <div class="bd"><div class="nm">With another API provider</div><div class="ds">Already on the WhatsApp API via Twilio, 360dialog, Wati, Interakt… One quick setting to switch off, then the number migrates to Spur.</div>
+          <div class="ft warn"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.01"/></svg>Extra step needed first</div></div>
+      </button>
+      <button class="num" data-num="app" role="radio" aria-checked="false">
+        <span class="ck"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px;stroke-width:3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="art"><svg width="150" height="96" viewBox="0 0 150 96" fill="none"><rect x="30" y="8" width="64" height="86" rx="6" fill="#fff" stroke="#C9CED8" stroke-width="1.6"/><path d="M30 14a6 6 0 0 1 6-6h52a6 6 0 0 1 6 6v10H30z" fill="#15803D"/><circle cx="39" cy="16" r="3" fill="#fff"/><path d="M46 14h22M46 19h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><rect x="38" y="32" width="30" height="10" rx="4" fill="#E4E7EC"/><rect x="52" y="48" width="34" height="10" rx="4" fill="#C6EBD3"/><rect x="38" y="64" width="26" height="10" rx="4" fill="#E4E7EC"/><rect x="96" y="34" width="38" height="38" rx="9" fill="#25D366"/><path d="M115 42a10 10 0 0 0-8.6 15l-1.3 4.4 4.6-1.2A10 10 0 1 0 115 42z" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M120 38v8M116 42h8" stroke="#25D366" stroke-width="6"/><path d="M120 38.5v7M116.5 42h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="bd"><div class="nm">Keep using the WhatsApp Business app on this number</div><div class="ds">Works alongside Spur, with a few small limitations from Meta. We recommend moving fully to a dedicated number for the smoothest experience.</div>
+          <div class="ft warn"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.01"/></svg>Extra step needed first</div></div>
+      </button>
+    </div>
+
+    <div class="hints">
+      <p><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2.9-1.2 1.7v.3M12 16.8v.01"/></svg>Not sure? If someone at your business replies to customers from a WhatsApp app on a phone, pick the third option.</p>
+      <p><svg class="ico" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>On regular WhatsApp? Move the number to the WhatsApp Business app first (your chats come along), then pick the third option.</p>
+    </div>
+
+    <button class="btn-primary" id="numCta">Continue</button>
+    <button class="expert"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg>Contact a Meta expert</button>
+  </div>
+</section>
+
+<!-- ======================= 4. GET READY TO CONNECT WHATSAPP · step 1 ======================= -->
+<section class="screen" data-screen="connect">
+  <button class="back" data-go="number"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s4c">
+    <div class="logos">
+      <svg width="42" height="48" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+      <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.6"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.9" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+    </div>
+    <h1>Get ready to connect WhatsApp</h1>
+    <p class="sub">Four quick checks, then Meta’s window does the rest. Takes about 5 minutes.</p>
+
+    <div class="acc">
+      <div class="open">
+        <div class="hd"><span class="n">1</span><span class="t">Check your Facebook access</span></div>
+        <div class="bd">
+
+          <div class="split4">
+            <div class="lft4">
+          <p class="intro4">Open your Meta business settings and check three things on the page that loads:</p>
+          <ol class="chk4">
+            <li><span class="k">1</span><span>You’re logged into the right Facebook account. Check the profile picture in the top-right corner.</span></li>
+            <li><span class="k">2</span><span>The business portfolio named at the top is the business you’re connecting this number for. Have more than one? Click the portfolio name to switch before going on.</span></li>
+            <li><span class="k">3</span><span>In the People list, your name says Full access next to it. That’s the permission Meta needs for connecting a number.</span></li>
+          </ol>
+            </div>
+          <div class="vp4">
+            <div class="tv" id="tv" role="region" aria-label="Video tutorial: check your Facebook access">
+            <div class="cam" id="cam">
+              <div class="win" aria-hidden="true">
+                <div class="chr"><i></i><i></i><i></i><div class="url"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>business.facebook.com/latest/settings</div></div>
+                <div class="bar"></div>
+                <div class="pfsw"><span class="lg">Y</span>Your Brand Pvt Ltd<svg class="ico cv" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M6 9l6 6 6-6"/></svg></div>
+                <svg class="ico bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+                <div class="ava ini">TR</div>
+                <div class="nav"><b>Business settings</b>
+                  <small>Users</small><span data-nav="people">People</span><span>Partners</span><span>System users</span>
+                  <small>Accounts</small><span>Pages</span><span>Ad accounts</span><span>WhatsApp accounts</span>
+                  <small>Business</small><span class="on" data-nav="info">Business info</span></div>
+                <div class="page on" data-page="info"><div class="ttl">Business info</div>
+                  <div class="cardp"><span class="ph" style="width:38%;margin-top:0"></span><span class="ph" style="width:72%"></span><span class="ph" style="width:56%"></span></div>
+                  <div class="cardp"><span class="ph" style="width:30%;margin-top:0"></span><span class="ph" style="width:64%"></span><span class="ph" style="width:44%"></span></div></div>
+                <div class="page" data-page="people"><div class="ttl">People<em>Add people</em></div>
+                  <div class="srch">Search by name or email</div>
+                  <div class="th"><span>Name</span><span>Access</span></div>
+                  <div class="pr" data-t="row-me"><span class="pa ini">TR</span><span class="nm">Tejas Rathod<i>You</i><span class="em">tejas@yourbrand.com</span></span><span class="bdg"><span class="full" data-t="badge-me">Full access</span></span></div>
+                  <div class="pr"><span class="pa">NK</span><span class="nm">Neha Kapoor<span class="em">neha@yourbrand.com</span></span><span class="bdg"><span class="part" data-t="badge-neha">Partial access</span></span></div>
+                  <div class="pr"><span class="pa">RM</span><span class="nm">Rohit Mehta<span class="em">rohit@yourbrand.com</span></span><span class="bdg"><span class="full">Full access</span></span></div></div>
+                <div class="pop" data-pop="acct"><div class="me" data-t="me"><span class="ini">TR</span><div><b>Tejas Rathod</b><small>Your Facebook account</small></div></div>
+                  <div class="mi" style="margin-top:6px">Switch account</div><div class="mi">Log out</div></div>
+                <div class="dd" data-pop="pf"><small>Business portfolios</small>
+                  <div class="mi sel"><span class="lg" style="background:#1447E6">Y</span>Your Brand Pvt Ltd<svg class="ico ok" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+                  <div class="mi"><span class="lg" style="background:#7C8592">O</span>Old Ventures LLP</div>
+                  <div class="mi" style="color:#0866FF">+ Create a business portfolio</div></div>
+                <div class="hl4" id="hl4"></div>
+                <svg class="cur" id="cur4" viewBox="0 0 24 24"><path d="M5 3l13.5 8.2-6.1 1.3 3.6 7.1-2.6 1.3-3.6-7.1L5 18.3z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+
+              <div class="pill4" id="pill4"><b>01</b><span>Right Facebook account</span></div>
+              <div class="co" id="co4"><b></b><span></span></div>
+              <p class="sr" aria-live="polite" id="sr4"></p>
+
+              <div class="poster4 on" id="poster4">
+                <button class="playbig" id="big4" aria-label="Play video"><svg viewBox="0 0 24 24" width="40%" height="40%"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>
+                <div class="pt">See exactly what to click</div>
+                <div class="pd" id="pd4">0:24 · 3 short parts · captions on, no sound needed</div>
+              </div>
+              <div class="endov4" id="endov4">
+                <div class="et">That’s step 1</div>
+                <div class="ed">Done these three checks on your side?</div>
+                <div class="eb">
+                  <button class="rp" id="rp4"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></svg>Replay</button>
+                  <button class="ok" data-go="details">Everything checks out</button>
+                </div>
+              </div>
+            </div>
+            <div class="ctrls4">
+              <button class="cb4" id="pp4" aria-label="Play video"><svg class="ico" viewBox="0 0 24 24" id="ppi4"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+              <span class="tm4" id="tm4">0:00 / 0:24</span>
+              <div class="bar4" id="bar4" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" tabindex="0"></div>
+              <button class="cb4 txt" id="spd4" aria-label="Playback speed">1×</button>
+              <button class="cb4 txt on" id="cc4" aria-pressed="true" aria-label="Captions">CC</button>
+            </div>
+          </div>
+          </div>
+
+          <a class="btn-sec" href="https://business.facebook.com/latest/settings/people" target="_blank" rel="noopener">Open Meta business settings<svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <p class="warn4">Says "Partial access" or you're not listed? Ask whoever administers the business portfolio to grant you full access first. The Meta window will fail without it.</p>
+          <button class="btn-ok" data-go="details">Everything checks out</button>
+        </div>
+      </div>
+      <div class="row"><span class="n">2</span><span class="t">Confirm your business details</span></div>
+      <div class="row"><span class="n">3</span><span class="t">Have the number ready</span></div>
+      <div class="row"><span class="n">4</span><span class="t">Create a new WhatsApp Business account</span></div>
+    </div>
+
+    <p class="note4"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.3"/></svg>No payment setup needed. Messaging runs on Spur's Meta credit line from day one.</p>
+    <button class="fbcta" aria-disabled="true" title="Finish the four checks first"><svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M15 8.5h-1.5a2 2 0 0 0-2 2V20M9.5 13h5"/></svg>Continue with Facebook</button>
+    <button class="expert"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg>Contact a Meta expert</button>
+  </div>
+</section>
+
+<!-- ======================= 5. Confirm your business details ======================= -->
+<section class="screen" data-screen="details">
+  <button class="back" data-go="connect"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s4c s5">
+    <div class="logos">
+      <svg width="42" height="48" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+      <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.6"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.9" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+    </div>
+    <h1>Get ready to connect WhatsApp</h1>
+    <p class="sub">Four quick checks, then Meta’s window does the rest. Takes about 5 minutes.</p>
+
+    <div class="acc">
+      <div class="done">
+        <span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span>
+        <span class="tt"><b>Check your Facebook access</b><small>Full access confirmed</small></span>
+        <button class="edit" data-go="connect">Edit</button>
+      </div>
+      <div class="open">
+        <div class="hd"><span class="n">2</span><span class="t">Confirm your business details</span></div>
+        <div class="bd">
+          <p class="intro5">We pass these to Meta so the popup skips its setup screens. Fields marked <span class="req">*</span> are required; everything stays editable inside the Meta window.</p>
+          <form class="form5" id="form5" novalidate>
+            <label class="f5"><span class="lb5">Business name <span class="req">*</span></span><input name="bn" placeholder="e.g. Acme Supply Co." autocomplete="organization" required></label>
+            <label class="f5"><span class="lb5">Business email <span class="req">*</span></span><input name="be" type="email" value="tejas@yourbrand.com" autocomplete="email" required></label>
+            <label class="f5"><span class="lb5">Website <span class="req">*</span></span><input name="web" placeholder="e.g. acmesupply.com" inputmode="url" autocomplete="url" required></label>
+            <label class="f5"><span class="lb5">Country <span class="req">*</span></span><input name="co" value="IN" autocomplete="country" required></label>
+            <button class="btn-ok cont5" id="cont5" type="submit" aria-disabled="true">Continue</button>
+          </form>
+        </div>
+      </div>
+      <div class="row"><span class="n">3</span><span class="t">Have the number ready</span></div>
+      <div class="row"><span class="n">4</span><span class="t">Create a new WhatsApp Business account</span></div>
+    </div>
+
+    <p class="note4"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.3"/></svg>No payment setup needed. Messaging runs on Spur's Meta credit line from day one.</p>
+    <button class="fbcta" aria-disabled="true" title="Finish the four checks first"><svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M15 8.5h-1.5a2 2 0 0 0-2 2V20M9.5 13h5"/></svg>Continue with Facebook</button>
+    <button class="expert"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg>Contact a Meta expert</button>
+  </div>
+</section>
+
+<!-- ======================= 6. Have the number ready ======================= -->
+<section class="screen" data-screen="ready">
+  <button class="back" data-go="details"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s4c s6">
+    <div class="logos">
+      <svg width="42" height="48" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+      <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.6"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.9" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+    </div>
+    <h1>Get ready to connect WhatsApp</h1>
+    <p class="sub">Four quick checks, then Meta’s window does the rest. Takes about 5 minutes.</p>
+
+    <div class="acc">
+      <div class="done">
+        <span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span>
+        <span class="tt"><b>Check your Facebook access</b><small>Full access confirmed</small></span>
+        <button class="edit" data-go="connect">Edit</button>
+      </div>
+      <div class="done">
+        <span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span>
+        <span class="tt"><b>Confirm your business details</b><small>Business details confirmed</small></span>
+        <button class="edit" data-go="details">Edit</button>
+      </div>
+      <div class="open">
+        <div class="hd"><span class="n">3</span><span class="t">Have the number ready</span></div>
+        <div class="bd">
+          <div class="split4">
+            <div class="lft4">
+              <p class="intro4 intro6">During signup, Meta verifies the number with a 6-digit code sent by SMS or a phone call. Enter the number and make sure its SIM is active and the phone is with you before you start.</p>
+              <ol class="chk4">
+                <li><span class="k">1</span><span>Meta’s window asks for the number. Type it with the country code.</span></li>
+                <li><span class="k">2</span><span>Choose Text message or Phone call to get the code.</span></li>
+                <li><span class="k">3</span><span>Type the 6-digit code that arrives on the phone.</span></li>
+              </ol>
+            </div>
+            <div class="vp4" id="vp6">
+              <div class="tv" role="region" aria-label="Video tutorial: verifying your number in Meta’s window">
+                <div class="cam">
+                  <div class="win w6" aria-hidden="true">
+                    <div class="chr"><i></i><i></i><i></i><span class="url"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>facebook.com · WhatsApp signup</span></div>
+                    <div class="dlg6">
+                      <div class="mh6"><svg viewBox="0 0 36 20" width="30" height="17"><path d="M4.5 15.5c0-6 2.6-11 5.8-11 2.3 0 3.9 2.3 7.7 8.6 3 4.9 4.6 6.4 6.6 6.4 2.4 0 4-2.6 4-7 0-4.6-2-8-4.8-8-2 0-3.6 1.7-5.4 4.6M10.3 4.5c3 0 4.6 3 7.7 8.6 3 5.4 4.5 6.4 6.6 6.4" fill="none" stroke="#0866FF" stroke-width="2.6" stroke-linecap="round"/></svg><b>Meta</b></div>
+                      <div class="pg6" data-page="num">
+                        <div class="h6">Add a phone number for WhatsApp</div>
+                        <p class="d6">Meta sends a code to this number to check it’s yours.</p>
+                        <span class="l6">Phone number</span>
+                        <div class="row6" data-t="numrow"><span class="cc6"><i class="fl6"></i>IN +91<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="in6" data-t="numin"><span data-txt="num"></span><i class="caret6"></i></span></div>
+                        <span class="l6">How should Meta send the code?</span>
+                        <div class="rads6" data-t="rads">
+                          <span class="rad6" data-sel="sms" data-t="sms"><i></i>Text message</span>
+                          <span class="rad6" data-sel="call" data-t="call"><i></i>Phone call</span>
+                        </div>
+                      </div>
+                      <div class="pg6" data-page="code">
+                        <div class="h6">Verify your phone number</div>
+                        <p class="d6">Enter the 6-digit code sent to +91 98765 43210 by text message.</p>
+                        <div class="codes6" data-t="codes" data-txt="code"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                        <p class="rs6">Didn’t get it? <b>Send again</b></p>
+                      </div>
+                      <div class="pg6 ok6" data-page="ok">
+                        <span class="okc6"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span>
+                        <div class="h6">Number verified</div>
+                        <p class="d6">+91 98765 43210</p>
+                      </div>
+                      <div class="ft6"><span class="bk6">Back</span><span class="nx6" data-t="next">Next</span></div>
+                    </div>
+                    <div class="ph6" data-t="phone">
+                      <div class="scr6">
+                        <span class="tm6">9:41</span>
+                        <span class="lk6">Keep this phone next to you</span>
+                        <div class="nt6" data-pop="sms" data-t="sms-note"><span class="nh6"><i>💬</i>MESSAGES<em>now</em></span><span class="nb6">Your WhatsApp Business code is <b>482-913</b></span></div>
+                      </div>
+                    </div>
+                    <div class="hl4"></div>
+                    <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l13.5 8.2-6.1 1.3 3.6 7.1-2.6 1.3-3.6-7.1L5 18.3z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+                <div class="pill4"><b>01</b><span>Enter the number</span></div>
+                <div class="co"><b></b><span></span></div>
+                <p class="sr" aria-live="polite"></p>
+                <div class="poster4 on">
+                  <button class="playbig" aria-label="Play video"><svg viewBox="0 0 24 24" width="40%" height="40%"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>
+                  <div class="pt">See what Meta will ask for</div>
+                  <div class="pd">0:24 · 3 short parts · captions on, no sound needed</div>
+                </div>
+                <div class="endov4">
+                  <div class="et">That’s step 3</div>
+                  <div class="ed">Got the number and the phone with you?</div>
+                  <div class="eb">
+                    <button class="rp"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></svg>Replay</button>
+                    <button class="ok" id="end6">Enter my number</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ctrls4">
+              <button class="cb4" aria-label="Play video"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+              <span class="tm4">0:00 / 0:24</span>
+              <div class="bar4" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" tabindex="0"></div>
+              <button class="cb4 txt" aria-label="Playback speed">1×</button>
+              <button class="cb4 txt on" aria-pressed="true" aria-label="Captions">CC</button>
+            </div>
+            </div>
+          </div>
+
+          <form class="form6" id="form6" novalidate>
+            <label class="cb6"><input type="checkbox" id="cb6" required><span class="bx6"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-8.5"/></svg></span><span class="cbt6">This number isn’t on any WhatsApp app</span><span class="cbs6">Not on WhatsApp or WhatsApp Business. If it’s on WhatsApp Business, go back and pick the third option.</span></label>
+            <label class="lb6" for="num6">WhatsApp number to connect <span class="req">*</span></label>
+            <div class="fld6"><span class="pre6"><i class="fl6"></i>+91</span><input id="num6" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="The number going on WhatsApp" aria-describedby="err6"></div>
+            <p class="err6" id="err6" aria-live="polite"></p>
+            <button class="btn-ok cont6" id="cont6" type="submit" aria-disabled="true">I can receive the code</button>
+          </form>
+        </div>
+      </div>
+      <div class="row"><span class="n">4</span><span class="t">Create a new WhatsApp Business account</span></div>
+    </div>
+
+    <p class="note4"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.3"/></svg>No payment setup needed. Messaging runs on Spur's Meta credit line from day one.</p>
+    <button class="fbcta" aria-disabled="true" title="Finish the four checks first"><svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M15 8.5h-1.5a2 2 0 0 0-2 2V20M9.5 13h5"/></svg>Continue with Facebook</button>
+    <button class="expert"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg>Contact a Meta expert</button>
+  </div>
+</section>
+
+<!-- ======================= 7. Create a new WhatsApp Business account ======================= -->
+<section class="screen" data-screen="create">
+  <button class="back" data-go="ready"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
+  <div class="s4c s7">
+    <div class="logos">
+      <svg width="42" height="48" viewBox="0 0 22 25" fill="none" stroke="#1447E6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7V5.5a4 4 0 0 1 8 0V7"/><path d="M3.2 7h15.6a1.2 1.2 0 0 1 1.2 1.3l-.8 9.2a4 4 0 0 1-4 3.7H6.5L2 23.5l.5-6.2-.5-9A1.2 1.2 0 0 1 3.2 7z"/><path d="M7.5 13.2a3.6 3.6 0 0 0 7 0"/></svg>
+      <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;stroke-width:1.6"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="#25D366" stroke-width="1.9" stroke-linejoin="round"/><path fill="#25D366" d="M8.7 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4l-2-1c-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6z"/></svg>
+    </div>
+    <h1>Get ready to connect WhatsApp</h1>
+    <p class="sub">Four quick checks, then Meta’s window does the rest. Takes about 5 minutes.</p>
+
+    <div class="acc" id="acc7">
+      <div class="done"><span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span><span class="tt"><b>Check your Facebook access</b><small>Full access confirmed</small></span><button class="edit" data-go="connect">Edit</button></div>
+      <div class="done"><span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span><span class="tt"><b>Confirm your business details</b><small>Business details confirmed</small></span><button class="edit" data-go="details">Edit</button></div>
+      <div class="done"><span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span><span class="tt"><b>Have the number ready</b><small id="num7">Connecting +91 98765 43210</small></span><button class="edit" data-go="ready">Edit</button></div>
+      <div class="open" id="open7">
+        <div class="hd"><span class="n">4</span><span class="t">Create a new WhatsApp Business account</span></div>
+        <div class="bd">
+          <div class="split4">
+            <div class="lft4">
+              <p class="intro4 intro7">The one thing to get right inside the Meta window. When it asks you to <b>select the business assets to share with Spur</b>:</p>
+              <ol class="chk4 chk7">
+                <li><span class="k">1</span><span>Pick your business portfolio, or create a new one if the list is empty.</span></li>
+                <li><span class="k">2</span><span>Open the WhatsApp Business account dropdown and choose Create a new WhatsApp Business account. Always create a new one. Never select an existing account, even if it already shows your number.</span></li>
+                <li><span class="k">3</span><span>Click Next and follow the remaining screens. Your business details are already filled in.</span></li>
+              </ol>
+            </div>
+            <div class="vp4" id="vp7">
+              <div class="tv" role="region" aria-label="Video tutorial: creating a new WhatsApp Business account in Meta’s window">
+                <div class="cam">
+                  <div class="win w7" aria-hidden="true">
+                    <div class="chr"><i></i><i></i><i></i><span class="url"><svg class="ico" viewBox="0 0 24 24" style="width:11px;height:11px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>facebook.com · WhatsApp signup</span></div>
+                    <div class="dlg7">
+                      <div class="rail7"><i data-page="assets"></i><i data-page="details"></i><i></i><i></i></div>
+                      <div class="pg7" data-page="assets">
+                        <div class="h7">Select the business assets to share with Spur</div>
+                        <p class="d7">You can use existing assets or create new ones.</p>
+                        <span class="l7">Business portfolio <svg class="if7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></span>
+                        <div class="sel7" data-t="pfsel"><span class="lg7">Y</span><span class="v7" data-txt="pfv"></span><svg class="cv7" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></div>
+                        <span class="l7">WhatsApp Business account <svg class="if7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></span>
+                        <div class="sel7" data-t="wasel"><span class="v7" data-txt="wav"></span><svg class="cv7" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></div>
+                        <div class="dd7 ddpf" data-pop="pf" data-t="pfdd">
+                          <small>Business portfolios</small>
+                          <span class="mi7 on" data-t="pf-yb"><span class="lg7">Y</span>Your Brand Pvt Ltd</span>
+                          <span class="mi7"><span class="lg7 g">O</span>Old Ventures LLP</span>
+                          <span class="mi7 add" data-t="pf-new">+ Create a business portfolio</span>
+                        </div>
+                        <div class="dd7 ddwa" data-pop="wa" data-t="wadd">
+                          <span class="mi7 add" data-t="wa-new">+ Create a WhatsApp Business account</span>
+                          <small>Existing accounts</small>
+                          <span class="mi7 two" data-t="wa-old"><span class="lg7 g">Y</span><span>Your Brand Support<em>+91 98765 43210</em></span></span>
+                        </div>
+                      </div>
+                      <div class="pg7" data-page="details">
+                        <div class="h7">Create a WhatsApp Business account</div>
+                        <p class="d7">Check these details, then click Next.</p>
+                        <div class="fl7" data-t="fields">
+                          <span class="l7">Business name</span><div class="sel7"><span class="v7">Your Brand Pvt Ltd</span></div>
+                          <span class="l7">Website</span><div class="sel7"><span class="v7">yourbrand.com</span></div>
+                          <span class="l7">Country</span><div class="sel7"><span class="v7">India</span><svg class="cv7" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></div>
+                        </div>
+                      </div>
+                      <div class="ft7"><span class="tos7">By creating a new WhatsApp Business account, you agree to the Meta Terms for WhatsApp Business.</span><span class="bk6">Back</span><span class="nx6" data-t="next7">Next</span></div>
+                    </div>
+                    <div class="hl4"></div>
+                    <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l13.5 8.2-6.1 1.3 3.6 7.1-2.6 1.3-3.6-7.1L5 18.3z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+                <div class="pill4"><b>01</b><span>Pick your business portfolio</span></div>
+                <div class="co"><b></b><span></span></div>
+                <p class="sr" aria-live="polite"></p>
+                <div class="poster4 on">
+                  <button class="playbig" aria-label="Play video"><svg viewBox="0 0 24 24" width="40%" height="40%"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>
+                  <div class="pt">Creating a new account in the Meta window</div>
+                  <div class="pd">0:24 · 3 short parts · captions on, no sound needed</div>
+                </div>
+                <div class="endov4">
+                  <div class="et">That’s step 4</div>
+                  <div class="ed">Ready to open Meta’s window?</div>
+                  <div class="eb">
+                    <button class="rp"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></svg>Replay</button>
+                    <button class="ok" data-got7>Got it</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ctrls4">
+              <button class="cb4" aria-label="Play video"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+              <span class="tm4">0:00 / 0:24</span>
+              <div class="bar4" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" tabindex="0"></div>
+              <button class="cb4 txt" aria-label="Playback speed">1×</button>
+              <button class="cb4 txt on" aria-pressed="true" aria-label="Captions">CC</button>
+            </div>
+            </div>
+          </div>
+
+          <div class="warn7" role="note"><svg viewBox="0 0 24 24"><path d="M12 4.2l8.6 15H3.4z"/><path d="M12 10v4.2M12 16.8v.01"/></svg><p><b>Never pick an existing account from the list.</b> Meta may show one that already has your number in it. Skip it and create a new account, exactly as in the recording.</p></div>
+          <button class="btn-ok got7" data-got7>Got it</button>
+        </div>
+      </div>
+      <div class="done" id="done7" hidden><span class="ck"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span><span class="tt"><b>Create a new WhatsApp Business account</b><small>You’ll create a new account, not pick an existing one</small></span><button class="edit" id="edit7">Edit</button></div>
+    </div>
+
+    <p class="note4"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.3"/></svg>No payment setup needed. Messaging runs on Spur's Meta credit line from day one.</p>
+    <button class="fbcta" id="fb7" aria-disabled="true" title="Finish the four checks first"><svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M15 8.5h-1.5a2 2 0 0 0-2 2V20M9.5 13h5"/></svg>Continue with Facebook</button>
+    <button class="expert"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2"/></svg>Contact a Meta expert</button>
+  </div>
+</section>
+
+</main>
+
+<!-- modal for Text / Q&A sources -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <h2 id="mTitle">Add text</h2>
+    <div id="mBody"></div>
+    <div class="mact"><button class="cancel" id="mCancel">Cancel</button><button class="save" id="mSave">Add</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<aside class="notes" id="notes" aria-label="Design notes">
+  <div class="nt-hd"><span>Design notes</span><button id="ntClose" aria-label="Hide design notes"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="nt-body" id="ntBody"></div>
+  <div class="nt-nav"><button id="ntPrev"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><button id="ntNext">Next<svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M9 6l6 6-6 6"/></svg></button></div>
+</aside>
+<div class="pins" id="pins" aria-hidden="true"></div>
+<nav class="proto" id="proto" aria-label="Prototype screens"></nav>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- navigation ---------- */
+const SCREENS=[['overview','Overview'],['agent','1 · Build your AI agent'],['sources','1 · Other sources'],['channel','2 · Pick a channel'],['number','3 · Where is your number'],['connect','4 · Check Facebook access'],['details','5 · Business details'],['ready','6 · Number ready'],['create','7 · New WhatsApp account']];
+const PROGRESS={overview:1,agent:1,sources:1,channel:2,number:2,connect:2,details:2,ready:2,create:2};
+let current='agent';
+function go(name){
+  current=name;
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.dataset.screen===name));
+  const p=PROGRESS[name]; const bars=$$('#prog i');
+  bars[0].className = p===1?'on':'past'; bars[1].className = p===2?'on':'';
+  renderProto(); window.scrollTo(0,0);
+  history.replaceState(null,'','#'+name);
+  if(window.TUTS) Object.entries(TUTS).forEach(([k,v])=>v.onScreen(k===name));
+  if(window.notes) notes.render();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){e.preventDefault(); go(g.dataset.go);}});
+function renderProto(){
+  const nOn=document.body.classList.contains('notes-on');
+  $('#proto').innerHTML=`<button class="nt-tg${nOn?' on':''}" id="ntToggle" aria-pressed="${nOn}">Notes</button><span>Prototype</span>`+SCREENS.map(([k,l])=>`<button class="${k===current?'on':''}" data-go="${k}">${l}</button>`).join('');
+  const bar=$('#proto'), on=bar.querySelector('button.on[data-go]'); if(on){ const l=on.offsetLeft, r=l+on.offsetWidth; if(l<bar.scrollLeft||r>bar.scrollLeft+bar.clientWidth) bar.scrollLeft=l-bar.clientWidth/2+on.offsetWidth/2; }
+}
+function toast(msg){const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200);}
+
+/* ---------- 1. Build your AI agent ---------- */
+const SRC={
+  website:{label:'Website *',sub:'Your store or company site',ph:'yourbrand.com'},
+  instagram:{label:'Instagram *',sub:'Your Instagram handle',ph:'@yourbrand'},
+  google:{label:'Google profile *',sub:'Your Google Business profile link',ph:'maps.app.goo.gl/yourbrand'}
+};
+$('#srcOpts').addEventListener('click',e=>{const o=e.target.closest('.opt'); if(!o) return;
+  $$('#srcOpts .opt').forEach(x=>{const on=x===o; x.classList.toggle('sel',on); x.setAttribute('aria-checked',on);});
+  const s=SRC[o.dataset.src]; $('#srcLabel').textContent=s.label; $('#srcSub').textContent=s.sub; $('#srcInput').placeholder=s.ph; $('#srcInput').value=''; $('#srcInput').focus();});
+
+/* ---------- 1b. Add other training sources ---------- */
+const kb=[];
+const KB_ICON={file:'<path d="M7 3.5h7l4.5 4.5v10a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 18V6A2.5 2.5 0 0 1 8 3.5z"/>',text:'<path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/>',qa:'<circle cx="12" cy="12" r="8.5"/><path d="M10 10a2 2 0 1 1 2.8 1.8c-.5.2-.8.6-.8 1.1v.4M12 15.5v.01"/>'};
+function renderKb(){
+  $('#kbEmpty').style.display=kb.length?'none':'';
+  $('#kbList').innerHTML=kb.map((k,i)=>`<div class="kb-item"><span class="ti"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px">${KB_ICON[k.type]}</svg></span><span class="nm">${k.name.replace(/</g,'&lt;')}</span><button class="rm" data-rm="${i}" aria-label="Remove"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+}
+$('#kbList').addEventListener('click',e=>{const r=e.target.closest('[data-rm]'); if(r){kb.splice(+r.dataset.rm,1); renderKb();}});
+$('#filePick').addEventListener('change',e=>{[...e.target.files].forEach(f=>kb.push({type:'file',name:f.name})); e.target.value=''; renderKb();});
+let mode=null;
+$$('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+  mode=b.dataset.add;
+  if(mode==='file'){ $('#filePick').click(); return; }
+  if(mode==='text'){ $('#mTitle').textContent='Add text'; $('#mBody').innerHTML='<label for="mT1">Title</label><input id="mT1" placeholder="e.g. Return policy"><label for="mT2">Content</label><textarea id="mT2" placeholder="Paste your policy or article here"></textarea>'; }
+  else { $('#mTitle').textContent='Add Q&A'; $('#mBody').innerHTML='<label for="mT1">Question</label><input id="mT1" placeholder="e.g. Do you offer cash on delivery?"><label for="mT2">Answer</label><textarea id="mT2" placeholder="e.g. Yes, on orders under ₹5,000."></textarea>'; }
+  $('#modal').classList.add('on'); setTimeout(()=>$('#mT1').focus(),30);
+}));
+function closeModal(){ $('#modal').classList.remove('on'); }
+$('#mCancel').onclick=closeModal;
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+$('#mSave').onclick=()=>{ const t=$('#mT1').value.trim(); if(!t){ $('#mT1').focus(); return; }
+  kb.push({type:mode, name: mode==='qa' ? 'Q: '+t : t}); closeModal(); renderKb(); };
+
+/* ---------- 2. Pick a channel ---------- */
+let channel='WhatsApp';
+$('#chans').addEventListener('click',e=>{const c=e.target.closest('.ch'); if(!c) return; channel=c.dataset.ch;
+  $$('#chans .ch').forEach(x=>{const on=x===c; x.classList.toggle('sel',on); x.setAttribute('aria-checked',on);});
+  $('#chCta').textContent='Connect '+channel;});
+$('#chCta').onclick=()=>{ if(channel==='WhatsApp') go('number'); else toast('This prototype follows the WhatsApp path.'); };
+$('#chSkip').onclick=()=>toast('Skipping takes you to the dashboard. This prototype follows the WhatsApp path.');
+
+/* ---------- 3. Where is your number ---------- */
+let numType='fresh';
+$('#nums').addEventListener('click',e=>{const c=e.target.closest('.num'); if(!c) return; numType=c.dataset.num;
+  $$('#nums .num').forEach(x=>{const on=x===c; x.classList.toggle('sel',on); x.setAttribute('aria-checked',on);});});
+$('#numCta').onclick=()=>{ if(numType==='fresh') go('connect'); else toast('This prototype follows the "A fresh number" path.'); };
+
+
+/* ---------- tutorial videos (screens 4 and 6 share one engine) ---------- */
+function makeTut(root, cfg){
+  const q=sel=>root.querySelector(sel);
+  const tv=q('.tv'), cam=q('.cam'), win=q('.win'), cur=q('.cur'), hl=q('.hl4'), co=q('.co'), pill=q('.pill4'), poster=q('.poster4'), endov=q('.endov4'), sr=q('.sr');
+  const pp=q('.ctrls4 .cb4:not(.txt)'), tm=q('.tm4'), bar=q('.bar4'), spd=q('.cb4[aria-label="Playback speed"]'), cc=q('.cb4[aria-label="Captions"]');
+  const {DUR, CH, KF}=cfg;
+  // where an element sits inside the 960×600 window (offsets ignore the camera and any pop-in transform)
+  function rectOf(sel){ const el=win.querySelector(sel); let x=0,y=0,e=el; while(e&&e!==win){ x+=e.offsetLeft; y+=e.offsetTop; e=e.offsetParent; } return [x,y,el.offsetWidth,el.offsetHeight]; }
+  function hlRect(h){ if(Array.isArray(h)) return h; const [x,y,w,hh]=rectOf(h.t), p=h.pad||0; return [x-p,y-p,w+2*p,hh+2*p,h.r||'9px']; }
+  function pt(c){ if(Array.isArray(c)) return c; const [x,y,w,h]=rectOf(c.t); return [x+w*(c.fx??.5), y+h*(c.fy??.5)]; }
+  // the card's anchor: the matching edge of the highlighted element
+  function coPoint(st){ if(st.co.p) return st.co.p; const [x,y,w,h]=hlRect(st.hl);
+    return st.co.side==='l'?[x,y+h/2]:st.co.side==='r'?[x+w,y+h/2]:st.co.side==='t'?[x+w/2,y]:[x+w/2,y+h]; }
+  // resolve the carried-over state for every keyframe once
+  const ST=[]; KF.reduce((acc,k)=>{const n=Object.assign({},acc,k); n.click=k.click||0; n.type=k.type||null; ST.push(n); return n;},{});
+
+  let t=0, playing=false, speed=1, idx=-1, prev=performance.now(), ripT=null, popT=null, hlT=null, coT=null, typT=null, typI=null;
+
+  const fmt=x=>{x=Math.max(0,Math.floor(x)); return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');};
+  bar.innerHTML=CH.map((c,k)=>`<div class="sg4" style="flex:${(k<CH.length-1?CH[k+1][0]:DUR)-c[0]}"><i></i></div>`).join('');
+  const segs=[...bar.querySelectorAll('.sg4 i')];
+
+  function geo(){ const W=tv.clientWidth, H=tv.clientHeight; return {W,H,S0:Math.min(W*0.86/960,H*0.86/600)}; }
+  const zk=z=>z>1?z*1.25:z;  // zoom in a little further: the stage is small
+  function project([px,py],c){ const g=geo(), S=g.S0*zk(c[0]); return [g.W/2+(px-c[1])*S, g.H/2+(py-c[2])*S]; }
+  function placeCam(c){ const g=geo(), S=g.S0*zk(c[0]); cam.style.transform=`translate(${g.W/2-c[1]*S}px,${g.H/2-c[2]*S}px) scale(${S})`; }
+  function placeCo(st){
+    if(!st.co){ co.classList.remove('on'); return; }
+    co.querySelector('b').textContent=st.co.b; co.querySelector('span').textContent=st.co.s; co.classList.toggle('warn',!!st.co.warn);
+    sr.textContent=st.co.b+'. '+st.co.s;
+    const g=geo(), cw=co.offsetWidth, ch=co.offsetHeight, [x,y]=project(coPoint(st),st.cam);
+    let L,T; switch(st.co.side){
+      case 'b': L=x-cw/2; T=y+12; break;
+      case 'bl': L=x-cw+18; T=y+12; break;
+      case 'br': L=x-18; T=y+12; break;
+      case 't': L=x-cw/2; T=y-ch-12; break;
+      case 'l': L=x-cw-12; T=y-ch/2; break;
+      case 'r': L=x+12; T=y-ch/2; break;
+      default: L=(g.W-cw)/2; T=g.H-ch-16;
+    }
+    co.style.left=Math.max(8,Math.min(g.W-cw-8,L))+'px'; co.style.top=Math.max(38,Math.min(g.H-ch-8,T))+'px';
+    co.classList.add('on');
+  }
+  function setPop(st){
+    win.querySelectorAll('[data-pop]').forEach(e=>e.classList.toggle('on',e.dataset.pop===st.pop));
+    win.querySelectorAll('[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===st.page));
+    win.querySelectorAll('[data-nav]').forEach(e=>e.classList.toggle('on',e.dataset.nav===st.page));
+    win.querySelectorAll('[data-sel]').forEach(e=>e.classList.toggle('on',e.dataset.sel===st.sel));
+  }
+  // typed text: [data-txt] elements show st.txt[key]; a keyframe with type:key types it out
+  function putTxt(el,v){ const boxes=el.children.length?[...el.children]:null; if(boxes) boxes.forEach((b,i)=>b.textContent=v[i]||''); else el.textContent=v; }
+  function setTxt(st,was,animate){
+    clearTimeout(typT); clearInterval(typI);
+    win.querySelectorAll('[data-txt]').forEach(el=>{
+      const k=el.dataset.txt, v=(st.txt||{})[k]||'', before=((was&&was.txt)||{})[k]||'';
+      if(animate&&st.type===k&&v!==before){ putTxt(el,''); let n=0;
+        typT=setTimeout(()=>{ typI=setInterval(()=>{ n++; putTxt(el,v.slice(0,n)); if(n>=v.length) clearInterval(typI); }, (st.typeMs||85)/speed); }, st.click?1000:250);
+      } else putTxt(el,v);
+    });
+  }
+  function setHl(st,was,animate){
+    const same=was&&JSON.stringify(was.hl)===JSON.stringify(st.hl)&&was.tone===st.tone;
+    if(same&&animate) return;
+    hl.classList.remove('on');
+    if(!st.hl) return;
+    const show=()=>{ const [x,y,w,h,r]=hlRect(st.hl); Object.assign(hl.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:r}); hl.className='hl4 on'+(st.tone?' '+st.tone:'')+(st.hl.cls?' '+st.hl.cls:''); };
+    if(!animate){ show(); return; }
+    const camMoved=!was||JSON.stringify(was.cam)!==JSON.stringify(st.cam);
+    hlT=setTimeout(show, st.click? 900 : camMoved? 750 : 260);
+  }
+  function apply(i,animate){
+    const st=ST[i], was=idx>=0?ST[idx]:null; idx=i;
+    clearTimeout(ripT); clearTimeout(popT); clearTimeout(hlT); clearTimeout(coT);
+    placeCam(st.cam);
+    const cp=pt(st.cur), wp=was?pt(was.cur):null;
+    cur.style.transform=`translate(${cp[0]-4.6}px,${cp[1]-2.8}px)`;
+    setHl(st, was, animate);
+    setTxt(st, was, animate);
+    const moved=!wp||wp[0]!==cp[0]||wp[1]!==cp[1];
+    if(st.click&&animate){
+      const d=moved?760:120;
+      ripT=setTimeout(()=>{const r=document.createElement('div'); r.className='rip'; r.style.left=cp[0]+'px'; r.style.top=cp[1]+'px'; win.appendChild(r); setTimeout(()=>r.remove(),600);},d);
+      popT=setTimeout(()=>setPop(st),d+120);
+    } else setPop(st);
+    co.classList.remove('on');
+    if(animate) coT=setTimeout(()=>placeCo(st), st.click&&st.co!==(was&&was.co)?950 : st.co&&was&&was.cam!==st.cam?750:200); else placeCo(st);
+  }
+  function chapter(){ let k=0; CH.forEach((c,i)=>{ if(t>=c[0]) k=i; }); return k; }
+  function paint(){
+    const k=chapter(); pill.innerHTML=`<b>${CH[k][1]}</b><span>${CH[k][2]}</span>`;
+    segs.forEach((b,i)=>{ const a=CH[i][0], z=i<CH.length-1?CH[i+1][0]:DUR; b.style.width=Math.max(0,Math.min(1,(t-a)/(z-a)))*100+'%'; });
+    tm.textContent=`${fmt(t)} / ${fmt(DUR)}`; bar.setAttribute('aria-valuenow',Math.round(t));
+    pill.style.opacity=poster.classList.contains('on')||endov.classList.contains('on')?0:1;
+  }
+  function frameFor(){ let i=0; KF.forEach((k,j)=>{ if(t>=k.t) i=j; }); return i; }
+  function setPlaying(p){
+    playing=p;
+    if(p){ const hid=poster.classList.contains('on')||endov.classList.contains('on'); poster.classList.remove('on'); endov.classList.remove('on');
+      // the caption is hidden behind the poster, so it was measured at zero size: place it again now it shows
+      if(hid&&idx>=0){ tv.classList.add('snap'); placeCo(ST[idx]); requestAnimationFrame(()=>tv.classList.remove('snap')); } }
+    pp.querySelector('svg').innerHTML=p?'<path d="M8 5v14M16 5v14" stroke-width="3"/>':'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>';
+    pp.setAttribute('aria-label',p?'Pause video':'Play video');
+    paint();
+  }
+  function seek(s){
+    t=Math.max(0,Math.min(DUR,s)); if(t<DUR) endov.classList.remove('on'); tv.classList.add('snap'); idx=-1; apply(frameFor(),false); paint();
+    void tv.offsetWidth; requestAnimationFrame(()=>tv.classList.remove('snap'));
+  }
+  function tick(now){
+    const dt=Math.min(.1,(now-prev)/1000); prev=now;
+    if(playing){ t+=dt*speed; if(t>=DUR){ t=DUR; endov.classList.add('on'); setPlaying(false); }
+      const i=frameFor(); if(i!==idx) apply(i,true); paint(); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  q('.playbig').onclick=()=>setPlaying(true);
+  pp.onclick=()=>{ if(!playing&&t>=DUR) seek(0); setPlaying(!playing); };
+  q('.endov4 .rp').onclick=()=>{ seek(0); setPlaying(true); };
+  spd.onclick=()=>{ speed=speed===1?1.5:speed===1.5?2:1; spd.textContent=speed+'×'; };
+  cc.onclick=()=>{ const on=cc.classList.toggle('on'); cc.setAttribute('aria-pressed',on); tv.classList.toggle('nocc',!on); };
+  bar.addEventListener('click',e=>{ const r=bar.getBoundingClientRect(); seek((e.clientX-r.left)/r.width*DUR); setPlaying(true); });
+  bar.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); seek(t+(e.key==='ArrowRight'?3:-3)); } });
+  cam.addEventListener('click',()=>{ if(t>=DUR){ seek(0); setPlaying(true); } else setPlaying(!playing); });
+  new ResizeObserver(()=>{ if(idx>=0){ tv.classList.add('snap'); placeCam(ST[idx].cam); placeCo(ST[idx]); requestAnimationFrame(()=>tv.classList.remove('snap')); } }).observe(tv);
+
+  return { onScreen(on){ if(on){ seek(0); setPlaying(false); poster.classList.add('on'); endov.classList.remove('on'); paint(); } else setPlaying(false); }, seek, play:setPlaying };
+}
+
+/* ---------- 4. Check your Facebook access ---------- */
+window.tut4=(function(){
+  const DUR=24;
+  const CH=[[0,'01','Right Facebook account'],[7,'02','Right business portfolio'],[14,'03','Full access next to your name']];
+  // each keyframe changes only what it names; the rest carries over from the one before
+  const KF=[
+    {t:0,   cam:[1,480,290], cur:[620,420], page:'info', pop:null, hl:null,
+            co:{b:'Open your Meta business settings',s:'Then check three things on the page that loads.',p:[480,300],side:'c'}},
+    {t:1.6, cam:[2.3,790,130], cur:{t:'.ava',fx:.66,fy:.7}, hl:{t:'.ava',pad:2.5,r:'50%',cls:'solo'},
+            co:{b:'Check the profile picture',s:'Top right. It should be the Facebook account you use for your business.',side:'bl'}},
+    {t:4.3, cam:[1.6,672,170], click:1, pop:'acct', hl:{t:'[data-t="me"]',pad:4,r:'10px'},
+            co:{b:'Is this you?',s:'If not, click Switch account and log in with the right one.',side:'l'}},
+    {t:6.3, cur:[740,300], pop:null, hl:null, co:null},
+    {t:7,   cam:[2.2,210,120], cur:{t:'.pfsw',fx:.55,fy:.62}, hl:{t:'.pfsw',pad:4,r:'11px'},
+            co:{b:'Check the business portfolio',s:'Top left. It should be the business you’re connecting this number for.',side:'br'}},
+    {t:9.7, cam:[2.0,230,175], click:1, pop:'pf', hl:{t:'.dd',pad:4,r:'13px'},
+            co:{b:'Have more than one?',s:'Click the one you’re connecting before going on.',side:'r'}},
+    {t:12.1,cur:{t:'.dd .mi.sel',fx:.4,fy:.6}, click:1},
+    {t:12.9,pop:null, hl:null, co:null, cur:[230,320]},
+    {t:14,  cam:[1.9,240,230], cur:{t:'[data-nav="people"]',fx:.3,fy:.62}, hl:{t:'[data-nav="people"]',pad:3,r:'9px'},
+            co:{b:'Open People',s:'It’s in the left menu.',side:'r'}},
+    {t:15.5,click:1, page:'people', hl:null, co:null},
+    {t:16.3,cam:[1.3,590,250], cur:{t:'[data-t="badge-me"]',fx:.62,fy:.66}, hl:{t:'[data-t="row-me"]',pad:2,r:'10px'},
+            co:{b:'Find your name',s:'It should say Full access. That’s the permission Meta needs.',side:'b'}},
+    {t:19.4,cur:{t:'[data-t="badge-neha"]',fx:.62,fy:.66}, hl:{t:'[data-t="badge-neha"]',pad:4,r:'999px'}, tone:'warn',
+            co:{b:'Partial access, or not listed?',s:'Ask whoever runs the portfolio to give you full access first.',side:'l',warn:1}},
+    {t:22.2,cam:[1,480,290], cur:[620,430], hl:null, tone:null, co:null}
+  ];
+  return makeTut(document.querySelector('[data-screen="connect"] .vp4'), {DUR, CH, KF});
+})();
+
+/* ---------- 6. Have the number ready ---------- */
+window.tut6=(function(){
+  const N='9876543210', CODE='482913';
+  const DUR=24;
+  const CH=[[0,'01','Enter the number'],[8,'02','Pick text or call'],[14.5,'03','Type the 6-digit code']];
+  const KF=[
+    {t:0,   cam:[1,480,300], cur:[600,470], page:'num', sel:null, pop:null, txt:{}, hl:null,
+            co:{b:'This is Meta’s window',s:'It opens when you click Continue with Facebook.',p:[480,300],side:'c'}},
+    {t:1.8, cam:[1.75,330,262], cur:{t:'[data-t="numin"]',fx:.3,fy:.55}, click:1, type:'num', txt:{num:N}, typeMs:95,
+            hl:{t:'[data-t="numrow"]',pad:4,r:'11px'},
+            co:{b:'Type the number',s:'Pick the country code first, then the rest of the number.',side:'b'}},
+    {t:5.2, co:{b:'Already on WhatsApp?',s:'It can’t be. If it’s on WhatsApp Business, go back and pick the third option.',side:'b',warn:1}, tone:'warn'},
+    {t:8,   cam:[1.75,330,372], cur:{t:'[data-t="sms"]',fx:.14,fy:.5}, click:1, sel:'sms', tone:null,
+            hl:{t:'[data-t="sms"]',pad:3,r:'10px'},
+            co:{b:'Choose Text message',s:'Meta texts a 6-digit code to this number.',side:'b'}},
+    {t:10.6,cur:{t:'[data-t="call"]',fx:.2,fy:.5}, hl:{t:'[data-t="call"]',pad:3,r:'10px'},
+            co:{b:'Or Phone call',s:'Use this if no text arrives, or the number is a landline.',side:'b'}},
+    {t:12.8,cam:[1.5,440,455], cur:{t:'[data-t="next"]',fx:.5,fy:.55}, click:1, page:'code', hl:null, co:null},
+    {t:14.5,cam:[1.3,620,260], cur:[560,430], pop:'sms', hl:{t:'[data-t="sms-note"]',pad:4,r:'19px'},
+            co:{b:'The code arrives on the phone',s:'So the SIM must be active and the phone with you.',side:'l'}},
+    {t:18,  cam:[1.6,300,250], cur:{t:'[data-t="codes"]',fx:.1,fy:.55}, click:1, type:'code', txt:{num:N,code:CODE}, typeMs:170,
+            hl:{t:'[data-t="codes"]',pad:5,r:'12px'},
+            co:{b:'Type the 6 digits',s:'Then click Next. Meta checks the code.',side:'b'}},
+    {t:21.3,cam:[1,480,300], cur:{t:'[data-t="next"]',fx:.5,fy:.55}, click:1, page:'ok', pop:null, hl:null,
+            co:{b:'Number verified',s:'That’s all this step needs from you.',p:[480,300],side:'c'}}
+  ];
+  return makeTut(document.getElementById('vp6'), {DUR, CH, KF});
+})();
+window.TUTS={connect:tut4, ready:tut6};
+
+/* screen 6 form */
+(function(){
+  const f=document.getElementById('form6'), cb=document.getElementById('cb6'), num=document.getElementById('num6'), btn=document.getElementById('cont6'), err=document.getElementById('err6');
+  const digits=()=>num.value.replace(/\D/g,'');
+  const ok=()=>cb.checked&&digits().length===10;
+  const sync=()=>btn.setAttribute('aria-disabled',String(!ok()));
+  num.addEventListener('input',()=>{ num.closest('.fld6').classList.remove('bad'); err.textContent=''; sync(); });
+  cb.addEventListener('change',()=>{ err.textContent=''; sync(); });
+  f.addEventListener('submit',e=>{ e.preventDefault();
+    if(ok()){ const d=digits(); document.getElementById('num7').textContent='Connecting +91 '+d.slice(0,5)+' '+d.slice(5); go('create'); return; }
+    if(digits().length!==10){ num.closest('.fld6').classList.add('bad'); err.textContent='Enter the 10-digit mobile number, without +91.'; num.focus(); }
+    else { err.textContent='Tick the box once you’ve checked the number isn’t on any WhatsApp app.'; cb.focus(); } });
+  document.getElementById('end6').onclick=()=>num.focus();
+  sync();
+})();
+
+
+/* ---------- 7. Create a new WhatsApp Business account ---------- */
+window.tut7=(function(){
+  const DUR=24;
+  const CH=[[0,'01','Pick your business portfolio'],[7.5,'02','Create a new WhatsApp account'],[17,'03','Click Next']];
+  const KF=[
+    {t:0,   cam:[1,480,300], cur:[640,470], page:'assets', pop:null, txt:{pfv:'',wav:''}, hl:null,
+            co:{b:'This is the step that matters',s:'Meta asks which business assets to share with Spur.',p:[480,300],side:'c'}},
+    {t:1.8, cam:[1.35,470,250], cur:{t:'[data-t="pfsel"]',fx:.5,fy:.55}, click:1, pop:'pf', hl:{t:'[data-t="pfdd"]',pad:3,r:'13px'},
+            co:{b:'Pick your business portfolio',s:'The same one you checked in step 1.',side:'r'}},
+    {t:4.3, cur:{t:'[data-t="pf-new"]',fx:.3,fy:.55}, hl:{t:'[data-t="pf-new"]',pad:2,r:'9px'},
+            co:{b:'List empty?',s:'Create a business portfolio here instead.',side:'r'}},
+    {t:6.1, cur:{t:'[data-t="pf-yb"]',fx:.3,fy:.55}, click:1, pop:null, txt:{pfv:'Your Brand Pvt Ltd',wav:''}, hl:null, co:null},
+    {t:7.5, cam:[1.35,470,355], cur:{t:'[data-t="wasel"]',fx:.5,fy:.55}, click:1, pop:'wa', hl:{t:'[data-t="wadd"]',pad:3,r:'13px'},
+            co:{b:'Open the WhatsApp Business account list',s:'Meta may already list an account here.',side:'r'}},
+    {t:10.2,cur:{t:'[data-t="wa-old"]',fx:.35,fy:.55}, hl:{t:'[data-t="wa-old"]',pad:2,r:'9px'}, tone:'warn',
+            co:{b:'Never pick an existing account',s:'Even if it already shows your number. Skip it.',side:'r',warn:1}},
+    {t:13.2,cur:{t:'[data-t="wa-new"]',fx:.35,fy:.55}, hl:{t:'[data-t="wa-new"]',pad:2,r:'9px'}, tone:null,
+            co:{b:'Create a new one instead',s:'Choose Create a WhatsApp Business account. Every time.',side:'r'}},
+    {t:15.4,click:1, pop:null, txt:{pfv:'Your Brand Pvt Ltd',wav:'Create a WhatsApp Business account'}, hl:{t:'[data-t="wasel"]',pad:3,r:'11px'}, co:null},
+    {t:17,  cam:[1.5,760,500], cur:{t:'[data-t="next7"]',fx:.5,fy:.55}, hl:{t:'[data-t="next7"]',pad:3,r:'11px'},
+            co:{b:'Click Next',s:'Then follow the remaining screens.',side:'t'}},
+    {t:19,  click:1, page:'details', hl:null, co:null},
+    {t:19.8,cam:[1.15,460,265], cur:[600,420], hl:{t:'[data-t="fields"]',pad:6,r:'12px'},
+            co:{b:'Your details are already filled in',s:'From step 2. Keep clicking Next to finish.',side:'r'}},
+    {t:22.6,cam:[1,480,300], hl:null, co:null}
+  ];
+  return makeTut(document.getElementById('vp7'), {DUR, CH, KF});
+})();
+TUTS.create=tut7;
+
+/* screen 7: Got it completes step 4 and unlocks Continue with Facebook */
+(function(){
+  const open=document.getElementById('open7'), done=document.getElementById('done7'), fb=document.getElementById('fb7');
+  function set(ok){ open.hidden=ok; done.hidden=!ok; fb.classList.toggle('ready',ok); fb.setAttribute('aria-disabled',String(!ok)); fb.title=ok?'':'Finish the four checks first'; if(ok){ tut7.play(false); fb.focus({preventScroll:true}); } }
+  document.querySelectorAll('[data-got7]').forEach(b=>b.addEventListener('click',()=>set(true)));
+  document.getElementById('edit7').onclick=()=>set(false);
+  fb.addEventListener('click',()=>{ if(fb.classList.contains('ready')) toast('In the live product, this opens Meta’s signup window.'); });
+})();
+
+
+/* ---------- design notes ---------- */
+window.notes=(function(){
+  const NOTES={
+    overview:{tag:['new','Start here'], title:'How to read this prototype',
+      lead:'It runs the whole onboarding, from training the agent to the point where Meta’s window opens. Screens 1–3 stay as they are, apart from the phone mockup on screen 3. The redesign is in the four checks before Meta’s window (screens 4–7).',
+      items:[],
+      aside:'The videos are built in HTML for this prototype. In the product they’d be real screen recordings of Meta’s pages, with the same chapters and captions. Store names, emails and phone numbers are made up.'},
+    agent:{tag:['kept','Kept as is'], title:'1 · Build your AI agent',
+      lead:'Unchanged. It asks for one link and says any one of the three is enough, so the first step is quick. Stores without a site or profile get another way in.', items:[]},
+    sources:{tag:['kept','Kept as is'], title:'1 · Other training sources',
+      lead:'Unchanged. This is an alternative to the first screen, not an extra step: a store without a website or profile can train the agent from files, text or Q&A instead.', items:[]},
+    channel:{tag:['kept','Kept as is'], title:'2 · Pick a channel',
+      lead:'Unchanged. WhatsApp is preselected, which suits Indian D2C stores that already sell on WhatsApp.', items:[]},
+    number:{tag:['small','Small change'], title:'3 · Where is your number',
+      lead:'One change: the phone mockup and its tabs are gone.',
+      items:[
+        {t:'.s3 h1', at:'tr', h:'Phone mockup removed', p:'By now the user has chosen Spur and picked WhatsApp. A product demo beside a setup question pulls attention from the one decision on this screen: where the number lives today.'},
+        {t:'#nums', h:'Options kept as they are', p:'Asking where the number lives is the right question, because a number that’s already on WhatsApp is the most common reason Meta’s signup fails. The fresh-number default and the “Not sure?” hints stay.'}]},
+    connect:{tag:['new','Redesigned'], title:'4 · Check your Facebook access',
+      lead:'This check happens in Meta Business settings, outside Spur. The original explained it in text beside a phone mockup with three product tabs. The mockup is now a short video of the exact screens the user has to check.',
+      items:[
+        {t:'[data-screen="connect"] .vp4', h:'Show, don’t tell', p:'A 24-second walkthrough of Meta Business settings. Users see where the profile picture, the portfolio switcher and the People list are before they go looking for them in another tab.'},
+        {t:'[data-screen="connect"] .bar4', at:'tr', h:'One chapter per check', p:'The three-part bar and the chapter label match the three numbered checks on the left. Clicking a part rewatches only the check you’re stuck on.'},
+        {t:'[data-screen="connect"] .cb4[aria-label="Captions"]', at:'tr', h:'Captions on, no sound needed', p:'The steps appear inside the video, next to what they describe, so it works muted, for example at a shop counter. Speed goes up to 2×.'},
+        {t:'[data-screen="connect"] .lft4', h:'Original text kept beside it', p:'The three checks stay as text for people who’d rather read. Text and video sit side by side in a wider, 900px box, so both are in view without scrolling.'},
+        {t:'[data-screen="connect"] .warn4', h:'The failure case gets its own moment', p:'Partial access is what makes Meta’s window fail later. The video ends on it in amber, and the note below repeats it before the user opens Meta.'}],
+      watch:'Meta signup success rate, the share of failures caused by missing access, and video plays and chapter rewatches.'},
+    details:{tag:['kept','Kept as is'], title:'5 · Confirm your business details',
+      lead:'No video here. These fields are filled in inside Spur, not Meta, and they explain themselves. A video would add time without removing any confusion.',
+      items:[
+        {t:'[data-screen="details"] .done', h:'Finished steps fold away', p:'Step 1 collapses to one line with an Edit link, as in the original, so the page stays short as the user moves down.'},
+        {t:'#form5', h:'Same fields, same rules', p:'Continue stays disabled until the required fields are filled, as before. Only the box width changed, to 900px, so it doesn’t shrink between steps 1 and 3.'}]},
+    ready:{tag:['new','Redesigned'], title:'6 · Have the number ready',
+      lead:'Meta verifies the number later, inside its own window. The video shows that step now, so the user knows to have the phone with them before they start.',
+      items:[
+        {t:'#vp6', h:'A preview of Meta’s verification', p:'The number field, text or call, and the 6-digit code arriving on the phone. Seeing the code land on a lock screen makes “keep the phone with you” concrete.'},
+        {t:'[data-screen="ready"] .chk4', h:'Same structure as step 1', p:'Three short lines match the video’s three chapters, so the text and the video tell the same story. The original intro above them is unchanged.'},
+        {t:'#form6 .cb6', h:'The failure case, twice', p:'A number already on WhatsApp blocks signup. The video flags it in amber as the number is typed, and the original checkbox below asks the user to confirm it.'},
+        {t:'#cont6', at:'tr', h:'Original form kept', p:'The number field and “I can receive the code” work as before. The button unlocks once the box is ticked and a 10-digit number is entered.'}],
+      watch:'Verification failures in Meta’s window: number already on WhatsApp, wrong number, code not received.'},
+    create:{tag:['new','Redesigned'], title:'7 · Create a new WhatsApp Business account',
+      lead:'This is where the costliest mistake happens: picking an existing WhatsApp Business account in Meta’s window. The original showed a static screenshot. This shows the moment itself.',
+      items:[
+        {t:'#vp7', h:'The risky dropdown, on video', p:'The video opens the account list, points at an existing account that already shows the number, flags it in amber, and moves past it to Create a WhatsApp Business account.'},
+        {t:'.warn7', h:'“Exactly as in the recording” is now true', p:'The warning already said “exactly as in the recording”, but there was only a screenshot. Now the warning points at something the user has just watched.'},
+        {t:'.got7', at:'tr', h:'Finishing unlocks the main button', p:'Got it ticks off step 4 and turns Continue with Facebook solid blue. In the original the button still looked disabled after all four steps.'},
+        {t:'#vp7 .bar4', at:'tr', h:'Ends on reassurance', p:'The last chapter shows the business details already filled in, so users know step 2 saved them typing and keep clicking Next.'}],
+      watch:'Signups where an existing account was picked, and Meta signup completion overall.'}
+  };
+  const body=document.body, panel=$('#notes'), bodyEl=$('#ntBody'), pins=$('#pins');
+  let box=null;
+  const visible=el=>el&&el.offsetParent!==null&&el.getClientRects().length>0;
+  function items(){ return (NOTES[current]&&NOTES[current].items)||[]; }
+  function render(){
+    const n=NOTES[current]; const on=body.classList.contains('notes-on');
+    if(n){
+      bodyEl.innerHTML=`<em class="tg ${n.tag[0]}">${n.tag[1]}</em><h2>${n.title}</h2><p class="nt-lead">${n.lead}</p>`
+        +(n.items.length?`<ol class="nt-list">${n.items.map((it,i)=>`<li data-i="${i}"><span class="pn">${i+1}</span><div><b>${it.h}</b><p>${it.p}</p></div></li>`).join('')}</ol>`:'')
+        +(n.watch?`<div class="nt-watch"><b>What to measure</b><p>${n.watch}</p></div>`:'')
+        +(n.aside?`<p class="nt-aside">${n.aside}</p>`:'');
+      bodyEl.scrollTop=0;
+    }
+    const k=SCREENS.findIndex(x=>x[0]===current);
+    $('#ntPrev').disabled=k<=0; $('#ntNext').disabled=k>=SCREENS.length-1;
+    place();
+  }
+  function place(){
+    pins.innerHTML=''; box=null;
+    if(!body.classList.contains('notes-on')) return;
+    box=document.createElement('div'); box.className='pinbox'; pins.appendChild(box);
+    items().forEach((it,i)=>{
+      const el=document.querySelector(it.t); if(!visible(el)) return;
+      const r=el.getBoundingClientRect(), x=(it.at==='tr'?r.right:r.left)+scrollX, y=r.top+scrollY;
+      const p=document.createElement('span'); p.className='pn'; p.textContent=i+1; p.dataset.i=i;
+      p.style.left=(x-11)+'px'; p.style.top=(y-11)+'px'; pins.appendChild(p);
+    });
+  }
+  function focus(i,on){
+    bodyEl.querySelectorAll('.nt-list li').forEach(li=>li.classList.toggle('on',on&&+li.dataset.i===i));
+    pins.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',on&&+p.dataset.i===i));
+    if(!box) return;
+    const it=items()[i], el=it&&document.querySelector(it.t);
+    if(on&&visible(el)){ const r=el.getBoundingClientRect(); Object.assign(box.style,{left:(r.left+scrollX-6)+'px',top:(r.top+scrollY-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'}); box.classList.add('on'); }
+    else box.classList.remove('on');
+  }
+  function toggle(on){ body.classList.toggle('notes-on',on); renderProto(); requestAnimationFrame(()=>{ place(); window.dispatchEvent(new Event('resize')); }); }
+  bodyEl.addEventListener('mouseover',e=>{const li=e.target.closest('li[data-i]'); if(li) focus(+li.dataset.i,true);});
+  bodyEl.addEventListener('mouseleave',()=>focus(-1,false));
+  bodyEl.addEventListener('click',e=>{const li=e.target.closest('li[data-i]'); if(!li) return; const el=document.querySelector(items()[+li.dataset.i].t);
+    if(visible(el)){ const r=el.getBoundingClientRect(); scrollTo({top:r.top+scrollY-120,behavior:'smooth'}); setTimeout(()=>focus(+li.dataset.i,true),400);} });
+  pins.addEventListener('mouseover',e=>{const p=e.target.closest('.pn'); if(p) focus(+p.dataset.i,true);});
+  pins.addEventListener('mouseout',e=>{ if(e.target.closest('.pn')) focus(-1,false); });
+  pins.addEventListener('click',e=>{const p=e.target.closest('.pn'); if(!p) return; const li=bodyEl.querySelector(`li[data-i="${p.dataset.i}"]`); if(li) li.scrollIntoView({block:'nearest',behavior:'smooth'}); });
+  document.addEventListener('click',e=>{ if(e.target.closest('#ntToggle')) toggle(!body.classList.contains('notes-on')); });
+  $('#ntClose').onclick=()=>toggle(false);
+  $('#ntPrev').onclick=()=>{ const k=SCREENS.findIndex(x=>x[0]===current); if(k>0) go(SCREENS[k-1][0]); };
+  $('#ntNext').onclick=()=>{ const k=SCREENS.findIndex(x=>x[0]===current); if(k<SCREENS.length-1) go(SCREENS[k+1][0]); };
+  window.addEventListener('resize',place);
+  new ResizeObserver(()=>place()).observe($('main.card'));
+  document.addEventListener('click',()=>setTimeout(place,50));
+  if(document.fonts) document.fonts.ready.then(place);
+  body.classList.add('notes-on');
+  return {render, place, toggle};
+})();
+
+/* ---------- init ---------- */
+renderKb();
+const start=location.hash.slice(1);
+go(SCREENS.some(s=>s[0]===start)?start:'overview');
+
+/* screen 5 form */
+(function(){
+  const f=document.getElementById('form5'), btn=document.getElementById('cont5');
+  const ok=()=>[...f.querySelectorAll('input[required]')].every(i=>i.value.trim()&&(i.type!=='email'||/^\S+@\S+\.\S+$/.test(i.value.trim())));
+  const sync=()=>btn.setAttribute('aria-disabled',String(!ok()));
+  f.addEventListener('input',e=>{ e.target.removeAttribute('aria-invalid'); sync(); });
+  f.addEventListener('submit',e=>{ e.preventDefault();
+    if(!ok()){ const bad=[...f.querySelectorAll('input[required]')].filter(i=>!i.value.trim()); bad.forEach(i=>i.setAttribute('aria-invalid','true')); (bad[0]||f.querySelector('input')).focus(); return; }
+    go('ready'); });
+  sync();
+})();
+</script>
+</body>
+</html>
